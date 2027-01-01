@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#102a43">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="الحاصر الهندسي">
+    <meta name="apple-mobile-web-app-title" content="حصر">
     <link id="manifestLink" rel="manifest" href="./manifest.json">
-    <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23102a43'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%23f59e0b' stroke-width='10'/%3E%3Ctext x='96' y='118' font-size='64' font-family='Arial,sans-serif' font-weight='bold' fill='%23f59e0b' text-anchor='middle'%3E%D8%AD%3C/text%3E%3C/svg%3E">
-    <link id="appleIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23102a43'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%23f59e0b' stroke-width='10'/%3E%3Ctext x='96' y='118' font-size='64' font-family='Arial,sans-serif' font-weight='bold' fill='%23f59e0b' text-anchor='middle'%3E%D8%AD%3C/text%3E%3C/svg%3E">
-    <title>الحاصر الهندسي | حصر وتمتير الأعمال</title>
+    <link id="faviconLink" rel="icon" type="image/jpeg" href="./HSR-LOGO.jpg">
+    <link id="appleIconLink" rel="apple-touch-icon" href="./HSR-LOGO.jpg">
+    <title>حصر | حصر وتمتير الأعمال</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Font: Cairo -->
@@ -128,18 +128,19 @@
         <header class="sticky top-0 z-30 bg-blueprint-800 dark:bg-[#0d1f33] text-white border-b border-blueprint-700/80 dark:border-blueprint-700 shadow-md">
             <div class="px-4 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <button id="backBtn" onclick="goBack()" class="hidden w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition shrink-0">
-                        <i class="fa-solid fa-arrow-right text-base"></i>
-                    </button>
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-engamber-400 to-engamber-600 text-blueprint-900 flex items-center justify-center shadow-md shrink-0">
-                        <i class="fa-solid fa-compass-drafting text-lg"></i>
+                    <div class="w-9 h-9 rounded-xl bg-blueprint-900 border border-engamber-400/70 text-white flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                        <img src="./HSR-LOGO.jpg" alt="شعار حصر" class="w-full h-full object-cover" onerror="this.style.display='none'">
                     </div>
                     <div class="min-w-0">
-                        <h1 id="headerTitle" class="font-extrabold text-base leading-tight truncate">الحاصر الهندسي</h1>
+                        <h1 id="headerTitle" class="font-extrabold text-base leading-tight truncate">حصر</h1>
                         <p id="headerSubtitle" class="text-[11px] text-blueprint-200 truncate">حصر وتمتير الأعمال الهندسية</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Back Button (Shown on levels > 1) -->
+                    <button id="backBtn" onclick="goBack()" title="رجوع" class="hidden w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </button>
                     <!-- Theme Toggle Button -->
                     <button id="themeToggleBtn" onclick="toggleTheme()" title="تبديل الثيم فاتح/داكن" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-engamber-400 flex items-center justify-center transition">
                         <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
@@ -212,8 +213,11 @@
                 <!-- Floor -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">الدور</label>
-                    <div class="relative flex items-center">
-                        <input id="inpFloor" type="text" enterkeyhint="next" placeholder="مثال: الأول، الأرضي، السطح" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                    <div class="relative flex items-center" data-clear-wrap>
+                        <input id="inpFloor" type="text" enterkeyhint="next" placeholder="مثال: الأول، الأرضي، السطح" class="w-full pl-18 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpFloor')" class="hidden absolute left-10 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                            <i class="fa-solid fa-eraser text-xs"></i>
+                        </button>
                         <button type="button" onclick="startVoiceInput('inpFloor')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
                             <i class="fa-solid fa-microphone text-xs"></i>
                         </button>
@@ -222,8 +226,11 @@
                 <!-- Section -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">القسم</label>
-                    <div class="relative flex items-center">
-                        <input id="inpSection" type="text" enterkeyhint="next" placeholder="مثال: زون 3، الجناح الشرقي" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                    <div class="relative flex items-center" data-clear-wrap>
+                        <input id="inpSection" type="text" enterkeyhint="next" placeholder="مثال: زون 3، الجناح الشرقي" class="w-full pl-18 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpSection')" class="hidden absolute left-10 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                            <i class="fa-solid fa-eraser text-xs"></i>
+                        </button>
                         <button type="button" onclick="startVoiceInput('inpSection')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
                             <i class="fa-solid fa-microphone text-xs"></i>
                         </button>
@@ -232,8 +239,11 @@
                 <!-- Location -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">المكان / البيان</label>
-                    <div class="relative flex items-center">
-                        <input id="inpLocation" type="text" enterkeyhint="next" placeholder="مثال: أرضية المطبخ + غرفة التبريد" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                    <div class="relative flex items-center" data-clear-wrap>
+                        <input id="inpLocation" type="text" enterkeyhint="next" placeholder="مثال: أرضية المطبخ + غرفة التبريد" class="w-full pl-18 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpLocation')" class="hidden absolute left-10 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                            <i class="fa-solid fa-eraser text-xs"></i>
+                        </button>
                         <button type="button" onclick="startVoiceInput('inpLocation')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
                             <i class="fa-solid fa-microphone text-xs"></i>
                         </button>
@@ -244,19 +254,39 @@
                 <div class="p-3.5 rounded-2xl bg-blueprint-50 dark:bg-blueprint-900/70 border border-slate-200/80 dark:border-blueprint-700 space-y-2.5">
                     <div id="grpCount">
                         <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">العدد</label>
-                        <input id="inpCount" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                        <div class="relative flex items-center">
+                            <input id="inpCount" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="1" class="w-full pl-11 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpCount')" class="hidden absolute left-1.5 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                                <i class="fa-solid fa-eraser text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                     <div id="grpLength">
                         <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">الطول</label>
-                        <input id="inpLength" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                        <div class="relative flex items-center">
+                            <input id="inpLength" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full pl-11 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpLength')" class="hidden absolute left-1.5 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                                <i class="fa-solid fa-eraser text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                     <div id="grpWidth">
                         <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">عرض / ارتفاع</label>
-                        <input id="inpWidth" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                        <div class="relative flex items-center">
+                            <input id="inpWidth" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full pl-11 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpWidth')" class="hidden absolute left-1.5 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                                <i class="fa-solid fa-eraser text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                     <div id="grpHeight">
                         <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">الارتفاع</label>
-                        <input id="inpHeight" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                        <div class="relative flex items-center">
+                            <input id="inpHeight" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full pl-11 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpHeight')" class="hidden absolute left-1.5 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                                <i class="fa-solid fa-eraser text-xs"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Live Calculated Quantity Preview -->
@@ -270,7 +300,12 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">نسبة الإنجاز (%)</label>
                     <div class="flex items-center gap-2.5">
-                        <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="100" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-extrabold text-engamber-600 dark:text-engamber-400 text-left transition">
+                        <div class="relative flex-1 flex items-center">
+                            <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="100" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-extrabold text-engamber-600 dark:text-engamber-400 text-left transition">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpProgress')" class="hidden absolute left-1.5 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                                <i class="fa-solid fa-eraser text-xs"></i>
+                            </button>
+                        </div>
                         <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
                             المنجز: <span id="liveCompletedQty">0.00</span>
                         </div>
@@ -280,8 +315,11 @@
                 <!-- Notes -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">ملاحظات</label>
-                    <div class="relative flex items-center">
-                        <input id="inpNotes" type="text" enterkeyhint="done" placeholder="اختياري..." class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm transition">
+                    <div class="relative flex items-center" data-clear-wrap>
+                        <input id="inpNotes" type="text" enterkeyhint="done" placeholder="اختياري..." class="w-full pl-18 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm transition">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpNotes')" class="hidden absolute left-10 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
+                            <i class="fa-solid fa-eraser text-xs"></i>
+                        </button>
                         <button type="button" onclick="startVoiceInput('inpNotes')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
                             <i class="fa-solid fa-microphone text-xs"></i>
                         </button>
@@ -415,35 +453,33 @@
         }
 
         function setupPwaManifest() {
-            const icon192 = generatePngIcon(192);
-            const icon512 = generatePngIcon(512);
-            if (icon192) {
-                const appleIcon = document.getElementById('appleIconLink');
-                if (appleIcon) appleIcon.href = icon192;
-            }
-            if (icon192 && icon512) {
-                const manifestObj = {
-                    name: 'الحاصر الهندسي',
-                    short_name: 'الحاصر',
-                    description: 'تطبيق حصر وتمتير الأعمال الهندسية وتصدير Excel',
-                    start_url: './',
-                    scope: './',
-                    display: 'standalone',
-                    orientation: 'portrait',
-                    background_color: '#102a43',
-                    theme_color: '#102a43',
-                    dir: 'rtl',
-                    lang: 'ar',
-                    icons: [
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const blobUrl = URL.createObjectURL(blob);
-                const link = document.getElementById('manifestLink');
-                if (link) link.href = blobUrl;
-            }
+            const logoUrl = new URL('./HSR-LOGO.jpg', window.location.href).href;
+            const appleIcon = document.getElementById('appleIconLink');
+            if (appleIcon) appleIcon.href = logoUrl;
+            const favicon = document.getElementById('faviconLink');
+            if (favicon) favicon.href = logoUrl;
+
+            const manifestObj = {
+                name: 'حصر',
+                short_name: 'حصر',
+                description: 'تطبيق حصر وتمتير الأعمال الهندسية وتصدير Excel',
+                start_url: './',
+                scope: './',
+                display: 'standalone',
+                orientation: 'portrait',
+                background_color: '#0a1929',
+                theme_color: '#102a43',
+                dir: 'rtl',
+                lang: 'ar',
+                icons: [
+                    { src: logoUrl, sizes: '192x192', type: 'image/jpeg', purpose: 'any' },
+                    { src: logoUrl, sizes: '512x512', type: 'image/jpeg', purpose: 'any maskable' }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.getElementById('manifestLink');
+            if (link) link.href = blobUrl;
         }
 
         setupPwaManifest();
@@ -625,10 +661,22 @@
         function getActiveItem() { return getActiveProject()?.items.find(i => i.id === nav.itemId); }
         function getActiveContractor() { return getActiveItem()?.contractors.find(c => c.id === nav.contractorId); }
 
-        function goBack() {
+        // Hardware/Browser Back Button Navigation Stack
+        let isHandlingPopState = false;
+        function pushNavHistory() {
+            if (isHandlingPopState) return;
+            try {
+                history.pushState({ nav: { ...nav } }, '', '#level-' + nav.level);
+            } catch (e) {}
+        }
+
+        function goBack(fromPopState = false) {
             if (nav.level === 4) { nav.level = 3; nav.contractorId = null; }
             else if (nav.level === 3) { nav.level = 2; nav.itemId = null; }
             else if (nav.level === 2) { nav.level = 1; nav.projectId = null; }
+            if (!fromPopState) {
+                try { history.replaceState({ nav: { ...nav } }, '', '#level-' + nav.level); } catch (e) {}
+            }
             render();
         }
 
@@ -637,8 +685,18 @@
             if (level < 4) nav.contractorId = null;
             if (level < 3) nav.itemId = null;
             if (level < 2) nav.projectId = null;
+            pushNavHistory();
             render();
         }
+
+        window.addEventListener('popstate', (event) => {
+            if (nav.level > 1) {
+                isHandlingPopState = true;
+                goBack(true);
+                isHandlingPopState = false;
+            }
+            // When nav.level === 1, allow default browser/app exit behavior
+        });
 
         function render() {
             const container = document.getElementById('appContainer');
@@ -664,7 +722,7 @@
             }
 
             if (nav.level === 1) {
-                headerTitle.textContent = 'الحاصر الهندسي';
+                headerTitle.textContent = 'حصر';
                 headerSubtitle.textContent = 'حقيبة المشاريع';
                 renderProjects(container);
             } else if (nav.level === 2) {
@@ -697,7 +755,7 @@
             `;
             appData.projects.forEach(p => {
                 html += `
-                    <div onclick="nav.projectId='${p.id}'; nav.level=2; render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 dark:hover:border-engamber-400 transition cursor-pointer flex items-center justify-between gap-3 group">
+                    <div onclick="nav.projectId='${p.id}'; nav.level=2; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 dark:hover:border-engamber-400 transition cursor-pointer flex items-center justify-between gap-3 group">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-building text-lg"></i>
@@ -707,9 +765,14 @@
                                 <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${p.items.length} بنود مسجلة</p>
                             </div>
                         </div>
-                        <button onclick="event.stopPropagation(); deleteProject('${p.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="event.stopPropagation(); editProject('${p.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-engamber-600 dark:hover:text-engamber-400 flex items-center justify-center transition" title="تعديل الاسم">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); deleteProject('${p.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition" title="حذف">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                 `;
             });
@@ -729,7 +792,7 @@
             `;
             project.items.forEach(item => {
                 html += `
-                    <div onclick="nav.itemId='${item.id}'; nav.level=3; render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
+                    <div onclick="nav.itemId='${item.id}'; nav.level=3; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-briefcase text-lg"></i>
@@ -739,9 +802,14 @@
                                 <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${item.contractors.length} مقاولين</p>
                             </div>
                         </div>
-                        <button onclick="event.stopPropagation(); deleteItem('${item.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="event.stopPropagation(); editItem('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-engamber-600 dark:hover:text-engamber-400 flex items-center justify-center transition" title="تعديل الاسم">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); deleteItem('${item.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition" title="حذف">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                 `;
             });
@@ -767,7 +835,7 @@
                 html += `<div class="space-y-2.5">`;
                 item.contractors.forEach(cont => {
                     html += `
-                        <div onclick="nav.contractorId='${cont.id}'; nav.level=4; render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
+                        <div onclick="nav.contractorId='${cont.id}'; nav.level=4; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-11 h-11 rounded-xl bg-engamber-100 dark:bg-engamber-900/40 text-engamber-700 dark:text-engamber-400 flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-hard-hat text-lg"></i>
@@ -777,9 +845,14 @@
                                     <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${cont.activities.length} أنشطة تمتير</p>
                                 </div>
                             </div>
-                            <button onclick="event.stopPropagation(); deleteContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition">
+                            <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="event.stopPropagation(); editContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-engamber-600 dark:hover:text-engamber-400 flex items-center justify-center transition" title="تعديل الاسم">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); deleteContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition" title="حذف">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
                             </button>
+                        </div>
                         </div>
                     `;
                 });
@@ -964,38 +1037,36 @@
             document.getElementById('liveCompletedQty').textContent = fmt(qty * (prog / 100));
         }
 
-        function saveRowEditor() {
-            const act = getActiveContractor()?.activities.find(a => a.id === currentEdit.activityId);
-            if (!act) return;
-            const updated = {
-                id: currentEdit.rowId || createId(),
-                floor: document.getElementById('inpFloor').value.trim(),
-                section: document.getElementById('inpSection').value.trim(),
-                location: document.getElementById('inpLocation').value.trim(),
-                count: parseNum(document.getElementById('inpCount').value),
-                length: document.getElementById('inpLength').value === '' ? null : parseNum(document.getElementById('inpLength').value),
-                width: document.getElementById('inpWidth').value === '' ? null : parseNum(document.getElementById('inpWidth').value),
-                height: document.getElementById('inpHeight').value === '' ? null : parseNum(document.getElementById('inpHeight').value),
-                progress: Math.max(0, Math.min(100, parseNum(document.getElementById('inpProgress').value))),
-                notes: document.getElementById('inpNotes').value.trim()
-            };
-            if (currentEdit.rowId) {
-                const idx = act.rows.findIndex(r => r.id === currentEdit.rowId);
-                if (idx > -1) act.rows[idx] = updated;
-            } else {
-                act.rows.push(updated);
-            }
-            saveData(); closeRowEditor(); render();
-            showToast('تم حفظ السطر وتحديث الإجمالي');
+        // Clear Button Helpers for Focused/Entered Inputs
+        function clearInputField(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            el.value = '';
+            el.focus();
+            updateLiveRowCalc();
+            toggleClearButton(el, true);
         }
 
-        function deleteCurrentRow() {
-            const act = getActiveContractor()?.activities.find(a => a.id === currentEdit.activityId);
-            if (!act || !currentEdit.rowId) return;
-            act.rows = act.rows.filter(r => r.id !== currentEdit.rowId);
-            saveData(); closeRowEditor(); render();
-            showToast('تم حذف السطر');
+        function toggleClearButton(inputEl, show) {
+            const parent = inputEl.parentElement;
+            const btn = parent?.querySelector('[data-clear-btn]');
+            if (btn) btn.classList.toggle('hidden', !show);
         }
+
+        function initRowInputClearButtons() {
+            const form = document.getElementById('rowEditorForm');
+            if (!form) return;
+            const inputs = Array.from(form.querySelectorAll('input'));
+            inputs.forEach(inp => {
+                inp.addEventListener('focus', () => {
+                    inputs.forEach(other => toggleClearButton(other, other === inp));
+                });
+                inp.addEventListener('input', () => {
+                    toggleClearButton(inp, document.activeElement === inp);
+                });
+            });
+        }
+        initRowInputClearButtons();
 
         document.getElementById('rowEditorForm').addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
@@ -1003,8 +1074,10 @@
                 const inputs = Array.from(this.querySelectorAll('input')).filter(el => el.offsetParent !== null);
                 const idx = inputs.indexOf(e.target);
                 if (idx > -1 && idx < inputs.length - 1) {
-                    inputs[idx + 1].focus();
-                    inputs[idx + 1].select?.();
+                    const nextInput = inputs[idx + 1];
+                    nextInput.focus();
+                    nextInput.select?.();
+                    inputs.forEach(other => toggleClearButton(other, other === nextInput));
                 } else if (idx === inputs.length - 1) {
                     saveRowEditor();
                 }
@@ -1052,13 +1125,14 @@
         }
 
         // Modals
-        function openSimpleModal(title, label, callback) {
+        function openSimpleModal(title, label, callback, initialValue = '') {
             document.getElementById('simpleModalTitle').textContent = title;
             document.getElementById('simpleModalLabel').textContent = label;
-            document.getElementById('simpleModalInput').value = '';
+            const inp = document.getElementById('simpleModalInput');
+            inp.value = initialValue;
             simpleModalCallback = callback;
             document.getElementById('simpleModalOverlay').classList.remove('hidden');
-            setTimeout(() => document.getElementById('simpleModalInput').focus(), 100);
+            setTimeout(() => { inp.focus(); inp.select?.(); }, 100);
         }
         function closeSimpleModal() { document.getElementById('simpleModalOverlay').classList.add('hidden'); }
         function submitSimpleModal() {
@@ -1067,10 +1141,29 @@
             closeSimpleModal();
         }
         function openAddProject() { openSimpleModal('إضافة مشروع جديد', 'اسم المشروع', name => { appData.projects.push({ id: createId(), name, items: [] }); saveData(); render(); showToast('تمت إضافة المشروع'); }); }
+        function editProject(id) {
+            const p = appData.projects.find(x => x.id === id);
+            if (!p) return;
+            openSimpleModal('تعديل اسم المشروع', 'اسم المشروع', name => { p.name = name; saveData(); render(); showToast('تم تحديث اسم المشروع'); }, p.name);
+        }
         function deleteProject(id) { appData.projects = appData.projects.filter(p => p.id !== id); saveData(); render(); }
+
         function openAddItem() { openSimpleModal('إضافة بند جديد', 'اسم البند', name => { getActiveProject().items.push({ id: createId(), name, contractors: [] }); saveData(); render(); showToast('تمت إضافة البند'); }); }
+        function editItem(id) {
+            const p = getActiveProject();
+            const item = p?.items.find(x => x.id === id);
+            if (!item) return;
+            openSimpleModal('تعديل اسم البند', 'اسم البند', name => { item.name = name; saveData(); render(); showToast('تم تحديث اسم البند'); }, item.name);
+        }
         function deleteItem(id) { const p = getActiveProject(); p.items = p.items.filter(i => i.id !== id); saveData(); render(); }
+
         function openAddContractor() { openSimpleModal('إضافة مقاول جديد', 'اسم المقاول أو الفرقة', name => { getActiveItem().contractors.push({ id: createId(), name, activities: [] }); saveData(); render(); showToast('تمت إضافة المقاول'); }); }
+        function editContractor(id) {
+            const item = getActiveItem();
+            const cont = item?.contractors.find(x => x.id === id);
+            if (!cont) return;
+            openSimpleModal('تعديل اسم المقاول', 'اسم المقاول أو الفرقة', name => { cont.name = name; saveData(); render(); showToast('تم تحديث اسم المقاول'); }, cont.name);
+        }
         function deleteContractor(id) { const i = getActiveItem(); i.contractors = i.contractors.filter(c => c.id !== id); saveData(); render(); }
         function deleteActivity(id) { const c = getActiveContractor(); c.activities = c.activities.filter(a => a.id !== id); saveData(); render(); }
 
@@ -1190,6 +1283,7 @@
         }
 
         // Initial Boot
+        try { history.replaceState({ nav: { ...nav } }, '', '#level-1'); } catch (e) {}
         initTheme();
         render();
     </script>
