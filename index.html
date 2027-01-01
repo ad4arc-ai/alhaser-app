@@ -120,7 +120,7 @@
         /* Print styles for crisp A4 PDF */
         @media print {
             body { background: #fff !important; }
-            @page { size: A4 landscape; margin: 10mm; }
+            @page { size: A4 portrait; margin: 10mm; }
         }
     </style>
 </head>
@@ -159,6 +159,14 @@
             <!-- Breadcrumb Navigation -->
             <div id="breadcrumbBar" class="hidden px-4 pb-2.5 pt-0.5 flex items-center gap-1.5 text-[11px] text-blueprint-200 overflow-x-auto whitespace-nowrap custom-scrollbar">
                 <!-- Populated dynamically -->
+            </div>
+            <!-- Global Sticky Search Bar (Visible across ALL views) -->
+            <div id="globalSearchBarWrap" class="px-3 pb-2.5 pt-1 bg-blueprint-800 dark:bg-[#0d1f33]">
+                <div class="relative flex items-center">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 text-blueprint-300 text-xs"></i>
+                    <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="ابحث في المشاريع، البنود، أو المقاولين..." class="w-full pr-9 pl-9 py-2 rounded-xl border border-blueprint-600/80 bg-blueprint-900/60 text-white placeholder-blueprint-300 text-xs font-semibold outline-none focus:border-engamber-400 transition">
+                    <button id="globalSearchClearBtn" type="button" onclick="handleGlobalSearch('')" class="hidden absolute left-2 w-6 h-6 rounded-md text-rose-400 hover:bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                </div>
             </div>
         </header>
 
@@ -735,9 +743,13 @@
             document.getElementById('simpleModalOverlay').classList.remove('hidden');
             setTimeout(() => {
                 inp.focus();
-                if (initialValue) inp.select();
+                if (initialValue) {
+                    inp.select();
+                } else {
+                    startVoiceInput('simpleModalInput', true);
+                }
                 toggleClearButton(inp, true);
-            }, 120);
+            }, 180);
         }
 
         function closeSimpleModal() {
@@ -956,66 +968,67 @@
                 headerSubtitle.textContent = `${getActiveItem().name} - شاشة التمتير`;
                 renderMeasurementSheet(container, c);
             }
+
+            // If user is typing in global search, override main content with search results across all levels
+            if (searchQuery.trim()) {
+                renderGlobalSearchResults(container);
+            }
+        }
+
+        function handleGlobalSearch(val) {
+            searchQuery = val;
+            const clearBtn = document.getElementById('globalSearchClearBtn');
+            const inp = document.getElementById('globalSearchInput');
+            if (inp && inp.value !== val) inp.value = val;
+            if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+            render();
+        }
+
+        function renderGlobalSearchResults(container) {
+            const q = searchQuery.trim().toLowerCase();
+            const results = [];
+            appData.projects.forEach(p => {
+                if (p.name.toLowerCase().includes(q)) {
+                    results.push({ type: 'مشروع', icon: 'fa-building', title: p.name, subtitle: `${p.items.length} بنود`, action: `handleGlobalSearch(''); nav.projectId='${p.id}'; nav.level=2; pushNavHistory(); render();` });
+                }
+                p.items.forEach(i => {
+                    if (i.name.toLowerCase().includes(q)) {
+                        results.push({ type: 'بند', icon: 'fa-briefcase', title: i.name, subtitle: `المشروع: ${p.name}`, action: `handleGlobalSearch(''); nav.projectId='${p.id}'; nav.itemId='${i.id}'; nav.level=3; pushNavHistory(); render();` });
+                    }
+                    i.contractors.forEach(c => {
+                        if (c.name.toLowerCase().includes(q)) {
+                            results.push({ type: 'مقاول', icon: 'fa-hard-hat', title: c.name, subtitle: `${p.name} • ${i.name}`, action: `handleGlobalSearch(''); nav.projectId='${p.id}'; nav.itemId='${i.id}'; nav.contractorId='${c.id}'; nav.level=4; pushNavHistory(); render();` });
+                        }
+                    });
+                });
+            });
+            let html = `<h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200 mb-2.5">نتائج البحث (${results.length})</h2><div class="space-y-2">`;
+            if (results.length === 0) {
+                html += `<div class="bg-white dark:bg-blueprint-800 rounded-2xl p-6 text-center text-xs text-slate-400">لا توجد نتائج مطابقة لـ "${searchQuery}"</div>`;
+            } else {
+                results.forEach(res => {
+                    html += `
+                        <div onclick="${res.action}" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3 border border-slate-200 dark:border-blueprint-700 hover:border-engamber-500 cursor-pointer flex items-center gap-3 transition">
+                            <div class="w-10 h-10 rounded-xl bg-engamber-100 dark:bg-engamber-900/40 text-engamber-700 dark:text-engamber-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${res.icon}"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-700 dark:text-blueprint-200">${res.type}</span>
+                                    <h3 class="font-extrabold text-blueprint-900 dark:text-white text-xs truncate">${res.title}</h3>
+                                </div>
+                                <p class="text-[10px] text-slate-500 dark:text-blueprint-300 truncate mt-0.5">${res.subtitle}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            html += `</div>`;
+            container.innerHTML = html;
         }
 
         function renderProjects(container) {
-            const q = searchQuery.trim().toLowerCase();
             let html = `
-                <div class="mb-3">
-                    <div class="relative flex items-center">
-                        <i class="fa-solid fa-magnifying-glass absolute right-3 text-slate-400 text-xs"></i>
-                        <input id="globalSearchInput" type="text" value="${searchQuery}" oninput="searchQuery = this.value; render();" placeholder="ابحث في المشاريع، البنود، أو المقاولين..." class="w-full pr-9 pl-9 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-700 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white text-xs font-semibold outline-none focus:border-engamber-500 transition">
-                        ${searchQuery ? `<button onclick="searchQuery=''; render();" class="absolute left-2 w-6 h-6 rounded-md text-rose-500 hover:bg-rose-50 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>` : ''}
-                    </div>
-                </div>
-            `;
-
-            if (q) {
-                const results = [];
-                appData.projects.forEach(p => {
-                    if (p.name.toLowerCase().includes(q)) {
-                        results.push({ type: 'مشروع', icon: 'fa-building', title: p.name, subtitle: `${p.items.length} بنود`, action: `nav.projectId='${p.id}'; nav.level=2; pushNavHistory(); render();` });
-                    }
-                    p.items.forEach(i => {
-                        if (i.name.toLowerCase().includes(q)) {
-                            results.push({ type: 'بند', icon: 'fa-briefcase', title: i.name, subtitle: `المشروع: ${p.name}`, action: `nav.projectId='${p.id}'; nav.itemId='${i.id}'; nav.level=3; pushNavHistory(); render();` });
-                        }
-                        i.contractors.forEach(c => {
-                            if (c.name.toLowerCase().includes(q)) {
-                                results.push({ type: 'مقاول', icon: 'fa-hard-hat', title: c.name, subtitle: `${p.name} • ${i.name}`, action: `nav.projectId='${p.id}'; nav.itemId='${i.id}'; nav.contractorId='${c.id}'; nav.level=4; pushNavHistory(); render();` });
-                            }
-                        });
-                    });
-                });
-                html += `<h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200 mb-2.5">نتائج البحث (${results.length})</h2><div class="space-y-2">`;
-                if (results.length === 0) {
-                    html += `<div class="bg-white dark:bg-blueprint-800 rounded-2xl p-6 text-center text-xs text-slate-400">لا توجد نتائج مطابقة لـ "${searchQuery}"</div>`;
-                } else {
-                    results.forEach(res => {
-                        html += `
-                            <div onclick="${res.action}" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3 border border-slate-200 dark:border-blueprint-700 hover:border-engamber-500 cursor-pointer flex items-center gap-3 transition">
-                                <div class="w-10 h-10 rounded-xl bg-engamber-100 dark:bg-engamber-900/40 text-engamber-700 dark:text-engamber-400 flex items-center justify-center shrink-0">
-                                    <i class="fa-solid ${res.icon}"></i>
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-700 dark:text-blueprint-200">${res.type}</span>
-                                        <h3 class="font-extrabold text-blueprint-900 dark:text-white text-xs truncate">${res.title}</h3>
-                                    </div>
-                                    <p class="text-[10px] text-slate-500 dark:text-blueprint-300 truncate mt-0.5">${res.subtitle}</p>
-                                </div>
-                            </div>
-                        `;
-                    });
-                }
-                html += `</div>`;
-                container.innerHTML = html;
-                const sInp = document.getElementById('globalSearchInput');
-                if (sInp) { sInp.focus(); sInp.setSelectionRange(sInp.value.length, sInp.value.length); }
-                return;
-            }
-
-            html += `
                 <div class="flex items-center justify-between gap-2 mb-3.5">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">المشاريع (${appData.projects.length})</h2>
@@ -1301,8 +1314,9 @@
             setTimeout(() => {
                 const first = document.getElementById('inpFloor');
                 first.focus();
+                if (!first.value.trim()) startVoiceInput('inpFloor', true);
                 toggleClearButton(first, true);
-            }, 200);
+            }, 220);
         }
 
         function closeRowEditor() {
@@ -1425,7 +1439,11 @@
                 if (idx > -1 && idx < inputs.length - 1) {
                     const nextInput = inputs[idx + 1];
                     nextInput.focus();
-                    nextInput.select?.();
+                    if (nextInput.value) {
+                        nextInput.select?.();
+                    } else if (nextInput.inputMode !== 'decimal' && nextInput.parentElement?.querySelector('.voice-btn')) {
+                        startVoiceInput(nextInput.id, true);
+                    }
                     inputs.forEach(other => toggleClearButton(other, other === nextInput));
                 } else if (idx === inputs.length - 1) {
                     saveRowEditor();
@@ -1676,13 +1694,15 @@
             let tablesHtml = '';
             cont.activities.forEach(act => {
                 let sumQty = 0, sumComp = 0;
-                const rowsHtml = act.rows.map(r => {
+                const lastIdx = act.rows.length - 1;
+                const rowsArray = act.rows.map((r, idx) => {
                     const q = calcRowQty(r, act.formula);
                     const p = parseNum(r.progress);
                     const comp = q * (p / 100);
                     sumQty += q; sumComp += comp;
+                    const keepWithTotal = idx === lastIdx ? 'class="keep-with-total"' : '';
                     return `
-                        <tr>
+                        <tr ${keepWithTotal}>
                             <td>${r.floor || '-'}</td>
                             <td>${r.section || '-'}</td>
                             <td style="text-align:right; font-weight:700;">${r.location || '-'}</td>
@@ -1696,7 +1716,7 @@
                             <td>${r.notes || ''}</td>
                         </tr>
                     `;
-                }).join('');
+                });
                 const overallPct = sumQty > 0 ? (sumComp / sumQty) * 100 : 0;
 
                 tablesHtml += `
@@ -1705,34 +1725,32 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th rowspan="2">الدور</th>
-                                    <th rowspan="2">القسم</th>
-                                    <th rowspan="2" style="width:26%;">المكان / البيان</th>
+                                    <th rowspan="2" style="width:7%;">الدور</th>
+                                    <th rowspan="2" style="width:7%;">القسم</th>
+                                    <th rowspan="2" style="width:24%;">المكان / البيان</th>
                                     <th colspan="5">الكمية</th>
-                                    <th rowspan="2">نسبة الإنجاز</th>
-                                    <th rowspan="2">كمية الإنجاز</th>
-                                    <th rowspan="2">ملاحظات</th>
+                                    <th rowspan="2" style="width:8%;">النسبة</th>
+                                    <th rowspan="2" style="width:9%;">المنجز</th>
+                                    <th rowspan="2" style="width:11%;">ملاحظات</th>
                                 </tr>
                                 <tr>
-                                    <th>العدد</th>
-                                    <th>الطول</th>
-                                    <th>عرض/ارتفاع</th>
-                                    <th>الارتفاع</th>
-                                    <th>الكمية الكلية</th>
+                                    <th style="width:6%;">العدد</th>
+                                    <th style="width:6%;">الطول</th>
+                                    <th style="width:7%;">عرض/ار</th>
+                                    <th style="width:6%;">الارتفاع</th>
+                                    <th style="width:9%;">الكمية الكلية</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                ${rowsHtml || '<tr><td colspan="11">لا توجد سطور مسجلة</td></tr>'}
-                            </tbody>
-                            <tfoot>
-                                <tr>
+                                ${rowsArray.length ? rowsArray.join('') : '<tr><td colspan="11">لا توجد سطور مسجلة</td></tr>'}
+                                <tr class="total-row">
                                     <td colspan="7" style="text-align:center;">الإجمالي (${act.unit})</td>
                                     <td>${fmt(sumQty)}</td>
                                     <td>${fmt(overallPct, 2)}%</td>
                                     <td>${fmt(sumComp)}</td>
                                     <td>${act.unit}</td>
                                 </tr>
-                            </tfoot>
+                            </tbody>
                         </table>
                     </div>
                 `;
@@ -1751,24 +1769,27 @@
                     <title>كشف حصر - ${item.name} - ${cont.name}</title>
                     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
                     <style>
-                        @page { size: A4 landscape; margin: 10mm; }
+                        @page { size: A4 portrait; margin: 10mm; }
                         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
                         body { margin: 0; color: #102a43; background: #fff; }
-                        .doc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #102a43; padding-bottom: 10px; margin-bottom: 14px; }
-                        .brand { display: flex; align-items: center; gap: 10px; }
-                        .brand img { width: 52px; height: 52px; border-radius: 10px; border: 1px solid #d97706; object-fit: cover; }
-                        .brand h1 { margin: 0; font-size: 18px; font-weight: 800; color: #102a43; }
-                        .brand p { margin: 0; font-size: 11px; color: #486581; }
-                        .meta { text-align: left; font-size: 11px; line-height: 1.7; }
-                        .act-block { margin-bottom: 16px; page-break-inside: avoid; }
-                        .act-title { background: #102a43; color: #fff; padding: 6px 10px; font-weight: 800; font-size: 12px; border-radius: 6px 6px 0 0; }
-                        .act-title span { color: #fbbf24; font-size: 10px; font-weight: 600; margin-right: 6px; }
-                        table { width: 100%; border-collapse: collapse; font-size: 10px; }
-                        th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: center; }
+                        .doc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid #102a43; padding-bottom: 8px; margin-bottom: 12px; }
+                        .brand { display: flex; align-items: center; gap: 8px; }
+                        .brand img { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #d97706; object-fit: cover; }
+                        .brand h1 { margin: 0; font-size: 15px; font-weight: 800; color: #102a43; }
+                        .brand p { margin: 0; font-size: 9.5px; color: #486581; }
+                        .meta { text-align: left; font-size: 9.5px; line-height: 1.6; }
+                        .act-block { margin-bottom: 14px; }
+                        .act-title { background: #102a43; color: #fff; padding: 5px 8px; font-weight: 800; font-size: 10.5px; border-radius: 5px 5px 0 0; page-break-after: avoid; break-after: avoid; }
+                        .act-title span { color: #fbbf24; font-size: 9px; font-weight: 600; margin-right: 5px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 8.5px; table-layout: fixed; word-wrap: break-word; }
+                        thead { display: table-header-group; }
+                        tr { page-break-inside: avoid; break-inside: avoid; }
+                        tr.keep-with-total { page-break-after: avoid; break-after: avoid; }
+                        tr.total-row { page-break-before: avoid; break-before: avoid; background: #fef3c7; color: #78350f; font-weight: 800; font-size: 9px; }
+                        th, td { border: 1px solid #94a3b8; padding: 4px 3px; text-align: center; }
                         thead th { background: #d9e2ec; color: #102a43; font-weight: 800; }
-                        tfoot td { background: #fef3c7; color: #78350f; font-weight: 800; font-size: 11px; }
-                        .signatures { margin-top: 24px; display: flex; justify-content: space-around; font-size: 11px; font-weight: 700; page-break-inside: avoid; }
-                        .sig-box { text-align: center; width: 22%; border-top: 1px dashed #64748b; padding-top: 6px; }
+                        .signatures { margin-top: 22px; display: flex; justify-content: space-around; font-size: 9.5px; font-weight: 700; page-break-inside: avoid; break-inside: avoid; }
+                        .sig-box { text-align: center; width: 22%; border-top: 1px dashed #64748b; padding-top: 5px; }
                     </style>
                 </head>
                 <body>
@@ -1819,7 +1840,12 @@
                 }
             }
             document.getElementById('activityModalOverlay').classList.remove('hidden');
-            setTimeout(() => { if (inp) inp.focus(); }, 120);
+            setTimeout(() => {
+                if (inp) {
+                    inp.focus();
+                    startVoiceInput('actNameInput', true);
+                }
+            }, 180);
         }
 
         function selectActivityUnit(val, btnEl) {
