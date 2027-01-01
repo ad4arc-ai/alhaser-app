@@ -404,6 +404,12 @@
                         <button type="button" data-clear-btn onclick="clearInputField('inpNotes')" class="hidden absolute left-10 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
                             <i class="fa-solid fa-xmark text-xs"></i>
                         </button>
+                        <button type="button" onclick="startVoiceInput('inpNotes')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
+                            <i class="fa-solid fa-microphone text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Progress Validation Error Message -->
                 <div id="progressErrorBanner" class="hidden p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-300 text-xs font-extrabold flex items-center gap-2">
                     <i class="fa-solid fa-circle-exclamation text-rose-500 shrink-0"></i>
@@ -1382,6 +1388,33 @@
                 showToast('تم حذف السطر');
             });
         }
+
+        // Clear button & input helpers (fixes ReferenceError that caused blank screen)
+        function clearInputField(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.value = '';
+            el.focus();
+            toggleClearButton(el, false);
+            if (typeof updateLiveRowCalc === 'function' && document.getElementById('rowEditorOverlay') && !document.getElementById('rowEditorOverlay').classList.contains('hidden')) {
+                updateLiveRowCalc();
+            }
+        }
+
+        function toggleClearButton(inputEl, show) {
+            if (!inputEl || !inputEl.parentElement) return;
+            const btn = inputEl.parentElement.querySelector('[data-clear-btn]');
+            if (!btn) return;
+            btn.classList.toggle('hidden', !show || !inputEl.value);
+        }
+
+        function initRowInputClearButtons() {
+            document.querySelectorAll('input[type="text"], input[type="number"]').forEach(inp => {
+                inp.addEventListener('input', () => toggleClearButton(inp, true));
+                inp.addEventListener('focus', () => toggleClearButton(inp, true));
+                inp.addEventListener('blur', () => setTimeout(() => toggleClearButton(inp, false), 150));
+            });
+        }
         initRowInputClearButtons();
 
         document.getElementById('rowEditorForm').addEventListener('keydown', function (e) {
@@ -1768,6 +1801,35 @@
             printWin.document.close();
             showToast('تم تجهيز مستند PDF للطباعة على A4');
         }
+
+        function openAddActivityModal() {
+            const inp = document.getElementById('actNameInput');
+            if (inp) inp.value = '';
+            const list = document.getElementById('actUnitList');
+            const hidden = document.getElementById('actUnitSelect');
+            if (list && hidden) {
+                list.innerHTML = appData.units.map((u, idx) => `
+                    <button type="button" onclick="selectActivityUnit('${u.name}|${u.formula}', this)" class="unit-opt-btn w-full px-3 py-2.5 rounded-xl border ${idx === 0 ? 'border-engamber-500 bg-engamber-50 dark:bg-engamber-900/30' : 'border-slate-200 dark:border-blueprint-700 bg-white dark:bg-blueprint-800'} flex items-center justify-between text-right transition">
+                        <span class="font-extrabold text-xs text-blueprint-900 dark:text-white">${u.name}</span>
+                        <span class="text-[10px] font-medium text-slate-500 dark:text-blueprint-300">${FORMULA_LABELS[u.formula]}</span>
+                    </button>
+                `).join('');
+                if (appData.units.length > 0) {
+                    hidden.value = `${appData.units[0].name}|${appData.units[0].formula}`;
+                }
+            }
+            document.getElementById('activityModalOverlay').classList.remove('hidden');
+            setTimeout(() => { if (inp) inp.focus(); }, 120);
+        }
+
+        function selectActivityUnit(val, btnEl) {
+            document.getElementById('actUnitSelect').value = val;
+            document.querySelectorAll('.unit-opt-btn').forEach(b => {
+                b.className = 'unit-opt-btn w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-700 bg-white dark:bg-blueprint-800 flex items-center justify-between text-right transition';
+            });
+            btnEl.className = 'unit-opt-btn w-full px-3 py-2.5 rounded-xl border border-engamber-500 bg-engamber-50 dark:bg-engamber-900/30 flex items-center justify-between text-right transition';
+        }
+
         function closeActivityModal() { document.getElementById('activityModalOverlay').classList.add('hidden'); }
         function submitActivityModal() {
             const name = document.getElementById('actNameInput').value.trim();
@@ -1797,89 +1859,6 @@
             appData.units.push({ name, formula });
             document.getElementById('newUnitName').value = '';
             saveData(); renderUnitsList(); showToast('تمت إضافة الوحدة الجديدة');
-        }
-
-        // Excel Export & Share
-        async function exportToExcelAndShare() {
-            const proj = getActiveProject();
-            const item = getActiveItem();
-            const cont = getActiveContractor();
-            if (!proj || !item || !cont) return;
-
-            const rows = [];
-            const title = `حصر ${item.name} - ${cont.name} - ${proj.name}`;
-            rows.push([title]);
-            rows.push(['الدور', 'القسم', 'المكان', 'الكمية', '', '', '', '', 'نسبة الإنجاز', 'كمية الإنجاز', 'ملاحظات']);
-            rows.push(['', '', '', 'العدد', 'الطول', 'عرض/ارتفاع', 'الارتفاع', 'الكمية الكلية', '', '', '']);
-
-            const merges = [
-                { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
-                { s: { r: 1, c: 0 }, e: { r: 2, c: 0 } },
-                { s: { r: 1, c: 1 }, e: { r: 2, c: 1 } },
-                { s: { r: 1, c: 2 }, e: { r: 2, c: 2 } },
-                { s: { r: 1, c: 3 }, e: { r: 1, c: 7 } },
-                { s: { r: 1, c: 8 }, e: { r: 2, c: 8 } },
-                { s: { r: 1, c: 9 }, e: { r: 2, c: 9 } },
-                { s: { r: 1, c: 10 }, e: { r: 2, c: 10 } }
-            ];
-
-            cont.activities.forEach(act => {
-                const actRowIdx = rows.length;
-                rows.push([act.name]);
-                merges.push({ s: { r: actRowIdx, c: 0 }, e: { r: actRowIdx, c: 10 } });
-
-                let sumQty = 0, sumComp = 0;
-                act.rows.forEach(r => {
-                    const q = calcRowQty(r, act.formula);
-                    const p = parseNum(r.progress);
-                    const comp = q * (p / 100);
-                    sumQty += q; sumComp += comp;
-                    rows.push([
-                        r.floor || '', r.section || '', r.location || '',
-                        r.count ?? '', r.length ?? '', r.width ?? '', r.height ?? '',
-                        Number(q.toFixed(2)), `${p.toFixed(2)}%`, Number(comp.toFixed(2)), r.notes || ''
-                    ]);
-                });
-
-                const overallPct = sumQty > 0 ? (sumComp / sumQty) * 100 : 0;
-                rows.push(['الإجمالي', '', '', '', '', '', '', Number(sumQty.toFixed(2)), `${overallPct.toFixed(2)}%`, Number(sumComp.toFixed(2)), '']);
-                rows.push(['', '', '', '', '', '', '', '', '', act.unit, '']);
-            });
-
-            const ws = XLSX.utils.aoa_to_sheet(rows);
-            ws['!merges'] = merges;
-            ws['!dir'] = 'rtl';
-            ws['!cols'] = [{ wch: 10 }, { wch: 10 }, { wch: 30 }, { wch: 8 }, { wch: 9 }, { wch: 11 }, { wch: 9 }, { wch: 13 }, { wch: 12 }, { wch: 13 }, { wch: 18 }];
-
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'الحصر');
-
-            const fileName = `حصر_${item.name}_${cont.name}.xlsx`.replace(/\s+/g, '_');
-            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-            const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-            const file = new File([blob], fileName, { type: blob.type });
-
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({ title, text: `كشف ${title}`, files: [file] });
-                    showToast('تم فتح واجهة المشاركة بنجاح');
-                    return;
-                } catch (err) {
-                    if (err.name !== 'AbortError') console.warn(err);
-                }
-            }
-
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = fileName;
-            document.body.appendChild(a); a.click();
-            document.body.removeChild(a); URL.revokeObjectURL(url);
-            showToast('تم تحميل ملف Excel بنجاح');
-        }
-
-        async function exportToPdfAndShare() {
-            showToast('جاري تجهيز ملف PDF للطباعة والمشاركة...');
-            setTimeout(() => window.print(), 250);
         }
 
         // Local Sync: Full & Partial Export + Smart Import Merge
