@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الحاصر الهندسي | حصر وتمتير الأعمال</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        blueprint: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            300: '#9fb3c8',
+                            400: '#829ab1',
+                            500: '#486581',
+                            600: '#334e68',
+                            700: '#243b53',
+                            800: '#102a43',
+                            900: '#0a1929',
+                        },
+                        engamber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Subtle blueprint grid background for desktop/tablet surrounding area */
+        .desktop-bg {
+            background-color: #e2e8f0;
+            background-image: linear-gradient(to right, rgba(36, 59, 83, 0.06) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(36, 59, 83, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .dark .desktop-bg {
+            background-color: #060d14;
+            background-image: linear-gradient(to right, rgba(245, 158, 11, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+        }
+        /* Smooth custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 5px;
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #9fb3c8;
+            border-radius: 999px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334e68;
+        }
+        /* AI Voice Pulse Animation */
+        @keyframes ai-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(217, 119, 6, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+        }
+        .voice-active {
+            animation: ai-pulse 1.5s infinite;
+            background: linear-gradient(135deg, #d97706, #b45309) !important;
+            color: white !important;
+            border-color: transparent !important;
+        }
+        /* Bottom sheet animation */
+        .sheet-enter {
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sheet-open {
+            transform: translateY(0%);
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="desktop-bg text-blueprint-900 dark:text-slate-100 antialiased min-h-screen flex justify-center items-start">
+
+    <!-- Permanent Mobile Portrait Container (Max 480px centered) -->
+    <div id="portraitShell" class="w-full max-w-[480px] min-h-screen bg-blueprint-50 dark:bg-blueprint-900 shadow-[0_0_50px_rgba(16,42,67,0.18)] dark:shadow-[0_0_50px_rgba(0,0,0,0.6)] flex flex-col relative border-x border-slate-200/60 dark:border-blueprint-700/50">
+
+        <!-- Top Sticky Header -->
+        <header class="sticky top-0 z-30 bg-blueprint-800 dark:bg-[#0d1f33] text-white border-b border-blueprint-700/80 dark:border-blueprint-700 shadow-md">
+            <div class="px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button id="backBtn" onclick="goBack()" class="hidden w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-arrow-right text-base"></i>
+                    </button>
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-engamber-400 to-engamber-600 text-blueprint-900 flex items-center justify-center shadow-md shrink-0">
+                        <i class="fa-solid fa-compass-drafting text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="headerTitle" class="font-extrabold text-base leading-tight truncate">الحاصر الهندسي</h1>
+                        <p id="headerSubtitle" class="text-[11px] text-blueprint-200 truncate">حصر وتمتير الأعمال الهندسية</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Theme Toggle Button -->
+                    <button id="themeToggleBtn" onclick="toggleTheme()" title="تبديل الثيم فاتح/داكن" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-engamber-400 flex items-center justify-center transition">
+                        <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                    </button>
+                    <!-- Units Manager Button -->
+                    <button onclick="openUnitsModal()" title="إدارة الوحدات والمعادلات" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-sliders text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Breadcrumb Navigation -->
+            <div id="breadcrumbBar" class="hidden px-4 pb-2.5 pt-0.5 flex items-center gap-1.5 text-[11px] text-blueprint-200 overflow-x-auto whitespace-nowrap custom-scrollbar">
+                <!-- Populated dynamically -->
+            </div>
+        </header>
+
+        <!-- Main Dynamic Content Container -->
+        <main id="appContainer" class="flex-1 w-full px-3 py-4 pb-24">
+            <!-- Rendered dynamically by JS -->
+        </main>
+
+        <!-- Sticky Bottom Action Bar (Only visible in Measurement Sheet, locked inside 480px shell) -->
+        <div id="stickyFooter" class="hidden sticky bottom-0 left-0 right-0 z-20 bg-white/95 dark:bg-blueprint-800/95 backdrop-blur-md border-t border-slate-200 dark:border-blueprint-700 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] p-3">
+            <div class="flex items-center gap-2.5">
+                <button onclick="openAddActivityModal()" class="px-3.5 py-2.5 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 hover:bg-blueprint-200 dark:hover:bg-blueprint-600 text-blueprint-800 dark:text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-plus-circle text-engamber-600 dark:text-engamber-400"></i>
+                    <span>نشاط جديد</span>
+                </button>
+                <button onclick="exportToExcelAndShare()" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-l from-engamber-500 to-engamber-600 hover:from-engamber-600 hover:to-engamber-700 text-blueprint-900 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-engamber-500/20 transition">
+                    <i class="fa-solid fa-file-excel text-sm"></i>
+                    <span>حفظ وتصدير Excel ومشاركة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl bg-blueprint-900 dark:bg-slate-100 text-white dark:text-blueprint-900 text-xs font-bold shadow-xl flex items-center gap-2 transition-all whitespace-nowrap">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-engamber-400 dark:text-engamber-600"></i>
+        <span id="toastMsg">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- ==========================================
+         MODAL 1: Vertical Row Editor (Bottom Sheet)
+         ========================================== -->
+    <div id="rowEditorOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end justify-center" onclick="if(event.target === this) closeRowEditor()">
+        <div id="rowEditorSheet" class="sheet-enter w-full max-w-[480px] bg-white dark:bg-blueprint-800 rounded-t-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden border-t border-slate-200 dark:border-blueprint-700">
+            <!-- Drag Handle -->
+            <div class="pt-3 pb-1 flex justify-center shrink-0">
+                <div class="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-blueprint-600"></div>
+            </div>
+            <!-- Sheet Header -->
+            <div class="px-4 py-2.5 border-b border-slate-100 dark:border-blueprint-700 flex items-center justify-between shrink-0">
+                <div class="min-w-0">
+                    <h3 id="rowEditorTitle" class="font-extrabold text-blueprint-900 dark:text-white text-sm truncate">تحرير سطر التمتير</h3>
+                    <p id="rowEditorSubtitle" class="text-[11px] text-engamber-600 dark:text-engamber-400 font-bold truncate"></p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="smartVoiceBtn" onclick="startVoiceInput('smart')" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-l from-engamber-500 to-engamber-600 text-blueprint-900 text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>إملاء ذكي</span>
+                    </button>
+                    <button onclick="closeRowEditor()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Vertical Form Body -->
+            <form id="rowEditorForm" onsubmit="event.preventDefault(); saveRowEditor();" class="p-4 overflow-y-auto space-y-3 custom-scrollbar">
+                <!-- Floor -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">الدور</label>
+                    <div class="relative flex items-center">
+                        <input id="inpFloor" type="text" enterkeyhint="next" placeholder="مثال: الأول، الأرضي، السطح" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                        <button type="button" onclick="startVoiceInput('inpFloor')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
+                            <i class="fa-solid fa-microphone text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- Section -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">القسم</label>
+                    <div class="relative flex items-center">
+                        <input id="inpSection" type="text" enterkeyhint="next" placeholder="مثال: زون 3، الجناح الشرقي" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                        <button type="button" onclick="startVoiceInput('inpSection')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
+                            <i class="fa-solid fa-microphone text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- Location -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">المكان / البيان</label>
+                    <div class="relative flex items-center">
+                        <input id="inpLocation" type="text" enterkeyhint="next" placeholder="مثال: أرضية المطبخ + غرفة التبريد" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold transition">
+                        <button type="button" onclick="startVoiceInput('inpLocation')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
+                            <i class="fa-solid fa-microphone text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Numeric Inputs -->
+                <div class="p-3.5 rounded-2xl bg-blueprint-50 dark:bg-blueprint-900/70 border border-slate-200/80 dark:border-blueprint-700 space-y-2.5">
+                    <div id="grpCount">
+                        <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">العدد</label>
+                        <input id="inpCount" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                    </div>
+                    <div id="grpLength">
+                        <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">الطول</label>
+                        <input id="inpLength" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                    </div>
+                    <div id="grpWidth">
+                        <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">عرض / ارتفاع</label>
+                        <input id="inpWidth" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                    </div>
+                    <div id="grpHeight">
+                        <label class="block text-xs font-bold text-blueprint-700 dark:text-blueprint-200 mb-1">الارتفاع</label>
+                        <input id="inpHeight" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-bold text-left transition">
+                    </div>
+
+                    <!-- Live Calculated Quantity Preview -->
+                    <div class="pt-2 border-t border-slate-200 dark:border-blueprint-700 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-600 dark:text-blueprint-300">الكمية الكلية:</span>
+                        <span id="liveTotalQty" class="font-extrabold text-blueprint-800 dark:text-engamber-400 text-base">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Progress % -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">نسبة الإنجاز (%)</label>
+                    <div class="flex items-center gap-2.5">
+                        <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="100" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-extrabold text-engamber-600 dark:text-engamber-400 text-left transition">
+                        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
+                            المنجز: <span id="liveCompletedQty">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">ملاحظات</label>
+                    <div class="relative flex items-center">
+                        <input id="inpNotes" type="text" enterkeyhint="done" placeholder="اختياري..." class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm transition">
+                        <button type="button" onclick="startVoiceInput('inpNotes')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
+                            <i class="fa-solid fa-microphone text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-blueprint-800 dark:bg-engamber-500 hover:bg-blueprint-700 dark:hover:bg-engamber-600 text-white dark:text-blueprint-900 font-extrabold text-sm shadow-md transition">
+                        <i class="fa-solid fa-check ml-1"></i> حفظ السطر وإغلاق
+                    </button>
+                    <button type="button" id="deleteRowBtn" onclick="deleteCurrentRow()" class="px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-bold text-sm transition">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL 2: Generic Add Item (Project/Item/Contractor)
+         ========================================== -->
+    <div id="simpleModalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeSimpleModal()">
+        <div class="w-full max-w-[380px] bg-white dark:bg-blueprint-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-blueprint-700">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-blueprint-700 flex items-center justify-between">
+                <h3 id="simpleModalTitle" class="font-extrabold text-blueprint-900 dark:text-white text-sm">إضافة جديد</h3>
+                <button onclick="closeSimpleModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="simpleModalForm" onsubmit="event.preventDefault(); submitSimpleModal();" class="p-5 space-y-4">
+                <div>
+                    <label id="simpleModalLabel" class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1.5">الاسم</label>
+                    <input id="simpleModalInput" type="text" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 font-extrabold text-sm shadow-md transition">حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL 3: Add Activity Modal
+         ========================================== -->
+    <div id="activityModalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeActivityModal()">
+        <div class="w-full max-w-[400px] bg-white dark:bg-blueprint-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-blueprint-700">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-blueprint-700 flex items-center justify-between">
+                <h3 class="font-extrabold text-blueprint-900 dark:text-white text-sm">إضافة نشاط جديد للتمتير</h3>
+                <button onclick="closeActivityModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="event.preventDefault(); submitActivityModal();" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1.5">اسم النشاط</label>
+                    <input id="actNameInput" type="text" required placeholder="مثال: عزل اسمنتي طبقتين" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1.5">وحدة القياس والمعادلة</label>
+                    <select id="actUnitSelect" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold">
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 font-extrabold text-sm shadow-md transition">إضافة النشاط</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL 4: Custom Units Manager
+         ========================================== -->
+    <div id="unitsModalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeUnitsModal()">
+        <div class="w-full max-w-[420px] bg-white dark:bg-blueprint-800 rounded-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-200 dark:border-blueprint-700">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-blueprint-700 flex items-center justify-between shrink-0">
+                <h3 class="font-extrabold text-blueprint-900 dark:text-white text-sm">إدارة الوحدات والمعادلات</h3>
+                <button onclick="closeUnitsModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-4 custom-scrollbar">
+                <form onsubmit="event.preventDefault(); addCustomUnit();" class="p-3.5 rounded-2xl bg-blueprint-50 dark:bg-blueprint-900 border border-slate-200 dark:border-blueprint-700 space-y-3">
+                    <h4 class="text-xs font-extrabold text-blueprint-800 dark:text-engamber-400">إضافة وحدة مخصصة جديدة</h4>
+                    <input id="newUnitName" type="text" required placeholder="اسم الوحدة (مثال: متر مسطح، نقلة)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white text-xs font-semibold outline-none">
+                    <select id="newUnitFormula" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white text-xs font-semibold outline-none">
+                        <option value="count_only">العدد فقط</option>
+                        <option value="count_len">العدد × الطول</option>
+                        <option value="count_len_width">العدد × الطول × عرض/ارتفاع</option>
+                        <option value="count_len_width_height">العدد × الطول × عرض/ارتفاع × الارتفاع</option>
+                    </select>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold transition">إضافة للقائمة الافتراضية</button>
+                </form>
+                <div id="unitsListContainer" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // THEME MANAGER (LIGHT / DARK)
+        // ==========================================
+        const THEME_KEY = 'alhaser_theme_v1';
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY) || 'light';
+            applyTheme(saved);
+        }
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-sun text-sm';
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.className = 'fa-solid fa-moon text-sm';
+            }
+            localStorage.setItem(THEME_KEY, theme);
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyTheme(isDark ? 'light' : 'dark');
+        }
+
+        // ==========================================
+        // DATA STRUCTURE & DEFAULT STATE
+        // ==========================================
+        const STORAGE_KEY = 'alhaser_eng_data_v1';
+
+        const FORMULA_LABELS = {
+            count_only: 'العدد فقط',
+            count_len: 'العدد × الطول',
+            count_len_width: 'العدد × الطول × عرض/ارتفاع',
+            count_len_width_height: 'العدد × الطول × عرض/ارتفاع × الارتفاع'
+        };
+
+        const DEFAULT_UNITS = [
+            { name: 'م.طولي', formula: 'count_len' },
+            { name: 'م.مربع', formula: 'count_len_width' },
+            { name: 'م.مكعب', formula: 'count_len_width_height' },
+            { name: 'عدد', formula: 'count_only' },
+            { name: 'مقطوعية', formula: 'count_only' },
+            { name: 'يومية', formula: 'count_only' },
+            { name: 'ساعة', formula: 'count_only' },
+            { name: 'مشوار', formula: 'count_only' },
+            { name: 'نسبة', formula: 'count_only' },
+            { name: 'ريال', formula: 'count_only' },
+            { name: 'طن', formula: 'count_only' },
+            { name: 'كجم', formula: 'count_only' }
+        ];
+
+        function createId() {
+            return 'id_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        function getInitialState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try { return JSON.parse(saved); } catch (e) { console.error(e); }
+            }
+            return {
+                units: [...DEFAULT_UNITS],
+                projects: [
+                    {
+                        id: 'proj_mina80',
+                        name: 'عمليات تطوير مرفق منى 80',
+                        items: [
+                            {
+                                id: 'item_insul',
+                                name: 'اعمال عزل',
+                                contractors: [
+                                    {
+                                        id: 'cont_awael',
+                                        name: 'شركة الاوائل المتقدمة',
+                                        activities: [
+                                            {
+                                                id: 'act_1',
+                                                name: 'عزل اسمنتي طبقتين',
+                                                unit: 'م.مربع',
+                                                formula: 'count_len_width',
+                                                rows: [
+                                                    { id: 'r1', floor: 'الاول', section: 'زون 3', location: 'ارضية المطبخ + غرفة التبريد', count: 1, length: 1, width: 82.33, height: null, progress: 70, notes: '' },
+                                                    { id: 'r2', floor: 'الاول', section: 'زون 3', location: 'جوانب المطبخ + غرفة التبريد', count: 1, length: 49.12, width: 0.30, height: null, progress: 70, notes: '' },
+                                                    { id: 'r3', floor: 'الاول', section: 'زون 3', location: 'ارضية مجمع حمام سكن الطباخين', count: 1, length: 1, width: 15.63, height: null, progress: 70, notes: '' },
+                                                    { id: 'r4', floor: 'الاول', section: 'زون 3', location: 'جوانب مجمع حمام سكن الطباخين', count: 1, length: 28.97, width: 0.30, height: null, progress: 70, notes: '' }
+                                                ]
+                                            },
+                                            {
+                                                id: 'act_2',
+                                                name: 'مقطوعية اعمال العزل المؤقت لقواعد صالات الجلوس (اللاونجات) الاربعة الجديدة',
+                                                unit: 'مقطوعية',
+                                                formula: 'count_only',
+                                                rows: [
+                                                    { id: 'r5', floor: '', section: '', location: '', count: 1, length: null, width: null, height: null, progress: 100, notes: '' }
+                                                ]
+                                            },
+                                            {
+                                                id: 'act_3',
+                                                name: 'مصنعيات تنفيذ طبقة خرسانة رغوية',
+                                                unit: 'م.مربع',
+                                                formula: 'count_len_width',
+                                                rows: [
+                                                    { id: 'r6', floor: '', section: '', location: 'لاونج M1', count: 1, length: 1, width: 241.29, height: null, progress: 80, notes: '' },
+                                                    { id: 'r7', floor: '', section: '', location: 'لاونج M2', count: 1, length: 1, width: 204.00, height: null, progress: 80, notes: '' },
+                                                    { id: 'r8', floor: '', section: '', location: 'لاونج M3', count: 1, length: 1, width: 160.00, height: null, progress: 80, notes: '' }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            { id: 'item_plaster', name: 'اعمال لياسة', contractors: [] },
+                            { id: 'item_masonry', name: 'اعمال مباني', contractors: [] },
+                            { id: 'item_paint', name: 'اعمال دهان', contractors: [] }
+                        ]
+                    }
+                ]
+            };
+        }
+
+        let appData = getInitialState();
+        let nav = { level: 1, projectId: null, itemId: null, contractorId: null };
+        let currentEdit = { activityId: null, rowId: null };
+        let simpleModalCallback = null;
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        function parseNum(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            const cleaned = String(val).replace(/,/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function calcRowQty(row, formula) {
+            const c = parseNum(row.count);
+            const l = parseNum(row.length);
+            const w = parseNum(row.width);
+            const h = parseNum(row.height);
+            switch (formula) {
+                case 'count_only': return c;
+                case 'count_len': return c * l;
+                case 'count_len_width': return c * l * w;
+                case 'count_len_width_height': return c * l * w * h;
+                default: return c;
+            }
+        }
+
+        function fmt(num, dec = 2) {
+            return parseNum(num).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = msg;
+            icon.className = type === 'success'
+                ? 'fa-solid fa-circle-check text-engamber-400'
+                : 'fa-solid fa-circle-exclamation text-rose-400';
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        function getActiveProject() { return appData.projects.find(p => p.id === nav.projectId); }
+        function getActiveItem() { return getActiveProject()?.items.find(i => i.id === nav.itemId); }
+        function getActiveContractor() { return getActiveItem()?.contractors.find(c => c.id === nav.contractorId); }
+
+        function goBack() {
+            if (nav.level === 4) { nav.level = 3; nav.contractorId = null; }
+            else if (nav.level === 3) { nav.level = 2; nav.itemId = null; }
+            else if (nav.level === 2) { nav.level = 1; nav.projectId = null; }
+            render();
+        }
+
+        function jumpToLevel(level) {
+            nav.level = level;
+            if (level < 4) nav.contractorId = null;
+            if (level < 3) nav.itemId = null;
+            if (level < 2) nav.projectId = null;
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('appContainer');
+            const backBtn = document.getElementById('backBtn');
+            const breadcrumb = document.getElementById('breadcrumbBar');
+            const stickyFooter = document.getElementById('stickyFooter');
+            const headerTitle = document.getElementById('headerTitle');
+            const headerSubtitle = document.getElementById('headerSubtitle');
+
+            backBtn.classList.toggle('hidden', nav.level === 1);
+            breadcrumb.classList.toggle('hidden', nav.level === 1);
+            stickyFooter.classList.toggle('hidden', nav.level !== 4);
+
+            if (nav.level > 1) {
+                const p = getActiveProject();
+                const i = getActiveItem();
+                const c = getActiveContractor();
+                let crumbs = `<button onclick="jumpToLevel(1)" class="hover:text-engamber-400 font-semibold"><i class="fa-solid fa-house ml-1"></i>المشاريع</button>`;
+                if (p) crumbs += `<i class="fa-solid fa-chevron-left text-[8px] opacity-60"></i><button onclick="jumpToLevel(2)" class="hover:text-engamber-400 font-semibold">${p.name}</button>`;
+                if (i) crumbs += `<i class="fa-solid fa-chevron-left text-[8px] opacity-60"></i><button onclick="jumpToLevel(3)" class="hover:text-engamber-400 font-semibold">${i.name}</button>`;
+                if (c) crumbs += `<i class="fa-solid fa-chevron-left text-[8px] opacity-60"></i><span class="text-engamber-400 font-bold">${c.name}</span>`;
+                breadcrumb.innerHTML = crumbs;
+            }
+
+            if (nav.level === 1) {
+                headerTitle.textContent = 'الحاصر الهندسي';
+                headerSubtitle.textContent = 'حقيبة المشاريع';
+                renderProjects(container);
+            } else if (nav.level === 2) {
+                const p = getActiveProject();
+                headerTitle.textContent = p.name;
+                headerSubtitle.textContent = 'حقيبة البنود';
+                renderItems(container, p);
+            } else if (nav.level === 3) {
+                const i = getActiveItem();
+                headerTitle.textContent = i.name;
+                headerSubtitle.textContent = 'حقيبة المقاولين والمنفذين';
+                renderContractors(container, i);
+            } else if (nav.level === 4) {
+                const c = getActiveContractor();
+                headerTitle.textContent = c.name;
+                headerSubtitle.textContent = `${getActiveItem().name} - شاشة التمتير`;
+                renderMeasurementSheet(container, c);
+            }
+        }
+
+        function renderProjects(container) {
+            let html = `
+                <div class="flex items-center justify-between mb-3.5">
+                    <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">المشاريع (${appData.projects.length})</h2>
+                    <button onclick="openAddProject()" class="px-3.5 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 hover:bg-blueprint-700 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i> مشروع جديد
+                    </button>
+                </div>
+                <div class="space-y-2.5">
+            `;
+            appData.projects.forEach(p => {
+                html += `
+                    <div onclick="nav.projectId='${p.id}'; nav.level=2; render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 dark:hover:border-engamber-400 transition cursor-pointer flex items-center justify-between gap-3 group">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-building text-lg"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-blueprint-900 dark:text-white text-sm truncate">${p.name}</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${p.items.length} بنود مسجلة</p>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); deleteProject('${p.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function renderItems(container, project) {
+            let html = `
+                <div class="flex items-center justify-between mb-3.5">
+                    <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">البنود (${project.items.length})</h2>
+                    <button onclick="openAddItem()" class="px-3.5 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i> بند جديد
+                    </button>
+                </div>
+                <div class="space-y-2.5">
+            `;
+            project.items.forEach(item => {
+                html += `
+                    <div onclick="nav.itemId='${item.id}'; nav.level=3; render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-briefcase text-lg"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-blueprint-900 dark:text-white text-sm truncate">${item.name}</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${item.contractors.length} مقاولين</p>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); deleteItem('${item.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function renderContractors(container, item) {
+            let html = `
+                <div class="flex items-center justify-between mb-3.5">
+                    <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">المقاولون / المنفذون (${item.contractors.length})</h2>
+                    <button onclick="openAddContractor()" class="px-3.5 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i> مقاول جديد
+                    </button>
+                </div>
+            `;
+            if (item.contractors.length === 0) {
+                html += `<div class="bg-white dark:bg-blueprint-800 rounded-3xl p-8 text-center border border-dashed border-slate-300 dark:border-blueprint-600 text-slate-400 dark:text-blueprint-400">
+                    <i class="fa-solid fa-hard-hat text-3xl mb-2 opacity-60"></i>
+                    <p class="font-bold text-xs">لا يوجد مقاولون مضافون بعد</p>
+                </div>`;
+            } else {
+                html += `<div class="space-y-2.5">`;
+                item.contractors.forEach(cont => {
+                    html += `
+                        <div onclick="nav.contractorId='${cont.id}'; nav.level=4; render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-engamber-100 dark:bg-engamber-900/40 text-engamber-700 dark:text-engamber-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-hard-hat text-lg"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-extrabold text-blueprint-900 dark:text-white text-sm truncate">${cont.name}</h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${cont.activities.length} أنشطة تمتير</p>
+                                </div>
+                            </div>
+                            <button onclick="event.stopPropagation(); deleteContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderMeasurementSheet(container, contractor) {
+            if (contractor.activities.length === 0) {
+                container.innerHTML = `<div class="bg-white dark:bg-blueprint-800 rounded-3xl p-8 text-center border border-dashed border-slate-300 dark:border-blueprint-600 text-slate-400">
+                    <i class="fa-solid fa-table-list text-3xl mb-2 opacity-60"></i>
+                    <p class="font-bold text-xs">اضغط "نشاط جديد" بالأسفل لبدء الحصر</p>
+                </div>`;
+                return;
+            }
+
+            let html = `<div class="space-y-3.5">`;
+            contractor.activities.forEach(act => {
+                let sumTotal = 0;
+                let sumCompleted = 0;
+
+                const rowsHtml = act.rows.map(r => {
+                    const qty = calcRowQty(r, act.formula);
+                    const prog = parseNum(r.progress);
+                    const comp = qty * (prog / 100);
+                    sumTotal += qty;
+                    sumCompleted += comp;
+
+                    return `
+                        <tr onclick="openRowEditor('${act.id}', '${r.id}')" class="border-b border-slate-100 dark:border-blueprint-700/80 hover:bg-engamber-50/70 dark:hover:bg-blueprint-700/60 transition cursor-pointer text-[11px] whitespace-nowrap">
+                            <td class="px-2 py-2 font-semibold text-blueprint-700 dark:text-blueprint-200">${r.floor || '-'}</td>
+                            <td class="px-2 py-2 font-semibold text-blueprint-700 dark:text-blueprint-200">${r.section || '-'}</td>
+                            <td class="px-2 py-2 font-bold text-blueprint-900 dark:text-white max-w-[140px] truncate">${r.location || '-'}</td>
+                            <td class="px-1.5 py-2 text-center font-mono text-slate-600 dark:text-blueprint-300">${r.count !== null && r.count !== '' ? fmt(r.count) : ''}</td>
+                            <td class="px-1.5 py-2 text-center font-mono text-slate-600 dark:text-blueprint-300">${act.formula !== 'count_only' && r.length !== null ? fmt(r.length) : ''}</td>
+                            <td class="px-1.5 py-2 text-center font-mono text-slate-600 dark:text-blueprint-300">${(act.formula === 'count_len_width' || act.formula === 'count_len_width_height') && r.width !== null ? fmt(r.width) : ''}</td>
+                            <td class="px-1.5 py-2 text-center font-mono text-slate-600 dark:text-blueprint-300">${act.formula === 'count_len_width_height' && r.height !== null ? fmt(r.height) : ''}</td>
+                            <td class="px-2 py-2 text-center font-mono font-extrabold text-blueprint-900 dark:text-engamber-400 bg-blueprint-50/70 dark:bg-blueprint-900/50">${fmt(qty)}</td>
+                            <td class="px-2 py-2 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400">${fmt(prog, 0)}%</td>
+                            <td class="px-2 py-2 text-center font-mono font-extrabold text-emerald-800 dark:text-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/40">${fmt(comp)}</td>
+                            <td class="px-2 py-2 text-slate-400 max-w-[90px] truncate">${r.notes || ''}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const overallProgress = sumTotal > 0 ? (sumCompleted / sumTotal) * 100 : 0;
+
+                html += `
+                    <div class="bg-white dark:bg-blueprint-800 rounded-2xl border border-slate-200 dark:border-blueprint-700 shadow-xs overflow-hidden">
+                        <!-- Activity Header -->
+                        <div class="px-3.5 py-2.5 bg-blueprint-800 dark:bg-[#0d1f33] text-white flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-xs sm:text-sm truncate">${act.name}</h3>
+                                <span class="text-[10px] text-engamber-400 font-bold">${act.unit} • ${FORMULA_LABELS[act.formula]}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openRowEditor('${act.id}', null)" class="px-2.5 py-1 rounded-lg bg-engamber-500 hover:bg-engamber-600 text-blueprint-900 text-[11px] font-extrabold flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-plus"></i> سطر
+                                </button>
+                                <button onclick="deleteActivity('${act.id}')" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition">
+                                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Scrollable Table -->
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-blueprint-100/70 dark:bg-blueprint-900 text-blueprint-700 dark:text-blueprint-200 text-[10px] font-bold border-b border-slate-200 dark:border-blueprint-700 whitespace-nowrap">
+                                        <th class="px-2 py-2">الدور</th>
+                                        <th class="px-2 py-2">القسم</th>
+                                        <th class="px-2 py-2">المكان</th>
+                                        <th class="px-1.5 py-2 text-center">العدد</th>
+                                        <th class="px-1.5 py-2 text-center">الطول</th>
+                                        <th class="px-1.5 py-2 text-center">عرض/ارتفاع</th>
+                                        <th class="px-1.5 py-2 text-center">الارتفاع</th>
+                                        <th class="px-2 py-2 text-center text-blueprint-900 dark:text-engamber-400">الكمية الكلية</th>
+                                        <th class="px-2 py-2 text-center text-emerald-700 dark:text-emerald-400">النسبة</th>
+                                        <th class="px-2 py-2 text-center text-emerald-800 dark:text-emerald-300">المنجز</th>
+                                        <th class="px-2 py-2">ملاحظات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml || `<tr><td colspan="11" class="text-center py-4 text-xs text-slate-400">اضغط "+ سطر" لإضافة قياس</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Bidirectional Activity Total Bar -->
+                        <div class="px-3.5 py-2.5 bg-blueprint-50 dark:bg-blueprint-900/80 border-t border-slate-200 dark:border-blueprint-700 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <div>
+                                    <span class="block text-[9px] font-bold text-slate-400">الإجمالي (${act.unit})</span>
+                                    <span class="font-mono font-extrabold text-xs text-blueprint-900 dark:text-engamber-400">${fmt(sumTotal)}</span>
+                                </div>
+                                <div class="h-6 w-px bg-slate-200 dark:bg-blueprint-700"></div>
+                                <div>
+                                    <span class="block text-[9px] font-bold text-slate-400">المنجز</span>
+                                    <span class="font-mono font-extrabold text-xs text-emerald-700 dark:text-emerald-400">${fmt(sumCompleted)}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white dark:bg-blueprint-800 px-2.5 py-1 rounded-xl border border-engamber-400/50">
+                                <label class="text-[10px] font-bold text-slate-600 dark:text-blueprint-200">الإنجاز:</label>
+                                <input type="text" inputmode="decimal" value="${fmt(overallProgress, 2)}" onchange="applyOverallProgress('${act.id}', this.value)" class="w-12 text-center font-mono font-extrabold text-xs text-engamber-600 dark:text-engamber-400 bg-engamber-50 dark:bg-blueprint-900 rounded-md py-0.5 outline-none">
+                                <span class="text-[10px] font-extrabold text-engamber-600 dark:text-engamber-400">%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function applyOverallProgress(activityId, val) {
+            const pct = Math.max(0, Math.min(100, parseNum(val)));
+            const act = getActiveContractor().activities.find(a => a.id === activityId);
+            if (!act) return;
+            act.rows.forEach(r => r.progress = pct);
+            saveData(); render();
+            showToast(`تم تعميم نسبة ${fmt(pct, 1)}% على جميع السطور`);
+        }
+
+        function openRowEditor(activityId, rowId) {
+            const act = getActiveContractor().activities.find(a => a.id === activityId);
+            if (!act) return;
+            currentEdit = { activityId, rowId };
+
+            const isNew = !rowId;
+            const row = isNew
+                ? { floor: '', section: '', location: '', count: 1, length: '', width: '', height: '', progress: 100, notes: '' }
+                : act.rows.find(r => r.id === rowId);
+
+            document.getElementById('rowEditorTitle').textContent = isNew ? 'إضافة سطر تمتير جديد' : 'تحرير سطر التمتير';
+            document.getElementById('rowEditorSubtitle').textContent = `${act.name} (${act.unit})`;
+            document.getElementById('deleteRowBtn').classList.toggle('hidden', isNew);
+
+            document.getElementById('inpFloor').value = row.floor || '';
+            document.getElementById('inpSection').value = row.section || '';
+            document.getElementById('inpLocation').value = row.location || '';
+            document.getElementById('inpCount').value = row.count ?? 1;
+            document.getElementById('inpLength').value = row.length ?? '';
+            document.getElementById('inpWidth').value = row.width ?? '';
+            document.getElementById('inpHeight').value = row.height ?? '';
+            document.getElementById('inpProgress').value = row.progress ?? 100;
+            document.getElementById('inpNotes').value = row.notes || '';
+
+            document.getElementById('grpLength').classList.toggle('hidden', act.formula === 'count_only');
+            document.getElementById('grpWidth').classList.toggle('hidden', act.formula === 'count_only' || act.formula === 'count_len');
+            document.getElementById('grpHeight').classList.toggle('hidden', act.formula !== 'count_len_width_height');
+
+            updateLiveRowCalc();
+
+            const overlay = document.getElementById('rowEditorOverlay');
+            const sheet = document.getElementById('rowEditorSheet');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => sheet.classList.add('sheet-open'));
+            setTimeout(() => document.getElementById('inpFloor').focus(), 200);
+        }
+
+        function closeRowEditor() {
+            const overlay = document.getElementById('rowEditorOverlay');
+            const sheet = document.getElementById('rowEditorSheet');
+            sheet.classList.remove('sheet-open');
+            setTimeout(() => overlay.classList.add('hidden'), 280);
+        }
+
+        function updateLiveRowCalc() {
+            const act = getActiveContractor()?.activities.find(a => a.id === currentEdit.activityId);
+            if (!act) return;
+            const tempRow = {
+                count: document.getElementById('inpCount').value,
+                length: document.getElementById('inpLength').value,
+                width: document.getElementById('inpWidth').value,
+                height: document.getElementById('inpHeight').value
+            };
+            const qty = calcRowQty(tempRow, act.formula);
+            const prog = parseNum(document.getElementById('inpProgress').value);
+            document.getElementById('liveTotalQty').textContent = `${fmt(qty)} ${act.unit}`;
+            document.getElementById('liveCompletedQty').textContent = fmt(qty * (prog / 100));
+        }
+
+        function saveRowEditor() {
+            const act = getActiveContractor()?.activities.find(a => a.id === currentEdit.activityId);
+            if (!act) return;
+            const updated = {
+                id: currentEdit.rowId || createId(),
+                floor: document.getElementById('inpFloor').value.trim(),
+                section: document.getElementById('inpSection').value.trim(),
+                location: document.getElementById('inpLocation').value.trim(),
+                count: parseNum(document.getElementById('inpCount').value),
+                length: document.getElementById('inpLength').value === '' ? null : parseNum(document.getElementById('inpLength').value),
+                width: document.getElementById('inpWidth').value === '' ? null : parseNum(document.getElementById('inpWidth').value),
+                height: document.getElementById('inpHeight').value === '' ? null : parseNum(document.getElementById('inpHeight').value),
+                progress: Math.max(0, Math.min(100, parseNum(document.getElementById('inpProgress').value))),
+                notes: document.getElementById('inpNotes').value.trim()
+            };
+            if (currentEdit.rowId) {
+                const idx = act.rows.findIndex(r => r.id === currentEdit.rowId);
+                if (idx > -1) act.rows[idx] = updated;
+            } else {
+                act.rows.push(updated);
+            }
+            saveData(); closeRowEditor(); render();
+            showToast('تم حفظ السطر وتحديث الإجمالي');
+        }
+
+        function deleteCurrentRow() {
+            const act = getActiveContractor()?.activities.find(a => a.id === currentEdit.activityId);
+            if (!act || !currentEdit.rowId) return;
+            act.rows = act.rows.filter(r => r.id !== currentEdit.rowId);
+            saveData(); closeRowEditor(); render();
+            showToast('تم حذف السطر');
+        }
+
+        document.getElementById('rowEditorForm').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                e.preventDefault();
+                const inputs = Array.from(this.querySelectorAll('input')).filter(el => el.offsetParent !== null);
+                const idx = inputs.indexOf(e.target);
+                if (idx > -1 && idx < inputs.length - 1) {
+                    inputs[idx + 1].focus();
+                    inputs[idx + 1].select?.();
+                } else if (idx === inputs.length - 1) {
+                    saveRowEditor();
+                }
+            }
+        });
+
+        // AI Voice Input
+        let recognition = null;
+        function startVoiceInput(targetId) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('المتصفح لا يدعم الإملاء الصوتي المباشر', 'warn');
+                return;
+            }
+            if (recognition) { recognition.stop(); recognition = null; }
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.interimResults = false;
+            const btn = targetId === 'smart'
+                ? document.getElementById('smartVoiceBtn')
+                : document.getElementById(targetId)?.nextElementSibling;
+            if (btn) btn.classList.add('voice-active');
+            showToast('جاري الاستماع... تفضل بالتحدث');
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.trim();
+                if (targetId === 'smart') {
+                    if (transcript.includes('الدور')) {
+                        const parts = transcript.split(/قسم|زون|المكان/);
+                        document.getElementById('inpFloor').value = parts[0].replace('الدور', '').trim();
+                        if (parts[1]) document.getElementById('inpSection').value = parts[1].trim();
+                        if (parts[2]) document.getElementById('inpLocation').value = parts[2].trim();
+                    } else {
+                        document.getElementById('inpLocation').value = transcript;
+                    }
+                    showToast('تم تفريغ الإملاء الذكي');
+                } else {
+                    const inputEl = document.getElementById(targetId);
+                    if (inputEl) inputEl.value = transcript;
+                    showToast('تم تحويل الصوت إلى نص');
+                }
+            };
+            recognition.onerror = () => showToast('تعذر سماع الصوت بوضوح', 'warn');
+            recognition.onend = () => { if (btn) btn.classList.remove('voice-active'); };
+            recognition.start();
+        }
+
+        // Modals
+        function openSimpleModal(title, label, callback) {
+            document.getElementById('simpleModalTitle').textContent = title;
+            document.getElementById('simpleModalLabel').textContent = label;
+            document.getElementById('simpleModalInput').value = '';
+            simpleModalCallback = callback;
+            document.getElementById('simpleModalOverlay').classList.remove('hidden');
+            setTimeout(() => document.getElementById('simpleModalInput').focus(), 100);
+        }
+        function closeSimpleModal() { document.getElementById('simpleModalOverlay').classList.add('hidden'); }
+        function submitSimpleModal() {
+            const val = document.getElementById('simpleModalInput').value.trim();
+            if (val && simpleModalCallback) simpleModalCallback(val);
+            closeSimpleModal();
+        }
+        function openAddProject() { openSimpleModal('إضافة مشروع جديد', 'اسم المشروع', name => { appData.projects.push({ id: createId(), name, items: [] }); saveData(); render(); showToast('تمت إضافة المشروع'); }); }
+        function deleteProject(id) { appData.projects = appData.projects.filter(p => p.id !== id); saveData(); render(); }
+        function openAddItem() { openSimpleModal('إضافة بند جديد', 'اسم البند', name => { getActiveProject().items.push({ id: createId(), name, contractors: [] }); saveData(); render(); showToast('تمت إضافة البند'); }); }
+        function deleteItem(id) { const p = getActiveProject(); p.items = p.items.filter(i => i.id !== id); saveData(); render(); }
+        function openAddContractor() { openSimpleModal('إضافة مقاول جديد', 'اسم المقاول أو الفرقة', name => { getActiveItem().contractors.push({ id: createId(), name, activities: [] }); saveData(); render(); showToast('تمت إضافة المقاول'); }); }
+        function deleteContractor(id) { const i = getActiveItem(); i.contractors = i.contractors.filter(c => c.id !== id); saveData(); render(); }
+        function deleteActivity(id) { const c = getActiveContractor(); c.activities = c.activities.filter(a => a.id !== id); saveData(); render(); }
+
+        function openAddActivityModal() {
+            document.getElementById('actUnitSelect').innerHTML = appData.units.map(u => `<option value="${u.name}|${u.formula}">${u.name} (${FORMULA_LABELS[u.formula]})</option>`).join('');
+            document.getElementById('actNameInput').value = '';
+            document.getElementById('activityModalOverlay').classList.remove('hidden');
+            setTimeout(() => document.getElementById('actNameInput').focus(), 100);
+        }
+        function closeActivityModal() { document.getElementById('activityModalOverlay').classList.add('hidden'); }
+        function submitActivityModal() {
+            const name = document.getElementById('actNameInput').value.trim();
+            const [unit, formula] = document.getElementById('actUnitSelect').value.split('|');
+            if (!name) return;
+            getActiveContractor().activities.push({ id: createId(), name, unit, formula, rows: [] });
+            saveData(); closeActivityModal(); render(); showToast('تمت إضافة النشاط');
+        }
+
+        function openUnitsModal() { renderUnitsList(); document.getElementById('unitsModalOverlay').classList.remove('hidden'); }
+        function closeUnitsModal() { document.getElementById('unitsModalOverlay').classList.add('hidden'); }
+        function renderUnitsList() {
+            document.getElementById('unitsListContainer').innerHTML = appData.units.map((u, i) => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-blueprint-50 dark:bg-blueprint-900 border border-slate-200 dark:border-blueprint-700 text-xs">
+                    <div>
+                        <span class="font-extrabold text-blueprint-900 dark:text-white">${u.name}</span>
+                        <span class="text-slate-500 dark:text-blueprint-300 mr-2">${FORMULA_LABELS[u.formula]}</span>
+                    </div>
+                    ${i >= DEFAULT_UNITS.length ? `<button onclick="appData.units.splice(${i},1); saveData(); renderUnitsList();" class="text-rose-500"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-[10px] text-slate-400">افتراضي</span>'}
+                </div>
+            `).join('');
+        }
+        function addCustomUnit() {
+            const name = document.getElementById('newUnitName').value.trim();
+            const formula = document.getElementById('newUnitFormula').value;
+            if (!name) return;
+            appData.units.push({ name, formula });
+            document.getElementById('newUnitName').value = '';
+            saveData(); renderUnitsList(); showToast('تمت إضافة الوحدة الجديدة');
+        }
+
+        // Excel Export & Share
+        async function exportToExcelAndShare() {
+            const proj = getActiveProject();
+            const item = getActiveItem();
+            const cont = getActiveContractor();
+            if (!proj || !item || !cont) return;
+
+            const rows = [];
+            const title = `حصر ${item.name} - ${cont.name} - ${proj.name}`;
+            rows.push([title]);
+            rows.push(['الدور', 'القسم', 'المكان', 'الكمية', '', '', '', '', 'نسبة الإنجاز', 'كمية الإنجاز', 'ملاحظات']);
+            rows.push(['', '', '', 'العدد', 'الطول', 'عرض/ارتفاع', 'الارتفاع', 'الكمية الكلية', '', '', '']);
+
+            const merges = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+                { s: { r: 1, c: 0 }, e: { r: 2, c: 0 } },
+                { s: { r: 1, c: 1 }, e: { r: 2, c: 1 } },
+                { s: { r: 1, c: 2 }, e: { r: 2, c: 2 } },
+                { s: { r: 1, c: 3 }, e: { r: 1, c: 7 } },
+                { s: { r: 1, c: 8 }, e: { r: 2, c: 8 } },
+                { s: { r: 1, c: 9 }, e: { r: 2, c: 9 } },
+                { s: { r: 1, c: 10 }, e: { r: 2, c: 10 } }
+            ];
+
+            cont.activities.forEach(act => {
+                const actRowIdx = rows.length;
+                rows.push([act.name]);
+                merges.push({ s: { r: actRowIdx, c: 0 }, e: { r: actRowIdx, c: 10 } });
+
+                let sumQty = 0, sumComp = 0;
+                act.rows.forEach(r => {
+                    const q = calcRowQty(r, act.formula);
+                    const p = parseNum(r.progress);
+                    const comp = q * (p / 100);
+                    sumQty += q; sumComp += comp;
+                    rows.push([
+                        r.floor || '', r.section || '', r.location || '',
+                        r.count ?? '', r.length ?? '', r.width ?? '', r.height ?? '',
+                        Number(q.toFixed(2)), `${p.toFixed(2)}%`, Number(comp.toFixed(2)), r.notes || ''
+                    ]);
+                });
+
+                const overallPct = sumQty > 0 ? (sumComp / sumQty) * 100 : 0;
+                rows.push(['الإجمالي', '', '', '', '', '', '', Number(sumQty.toFixed(2)), `${overallPct.toFixed(2)}%`, Number(sumComp.toFixed(2)), '']);
+                rows.push(['', '', '', '', '', '', '', '', '', act.unit, '']);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!merges'] = merges;
+            ws['!dir'] = 'rtl';
+            ws['!cols'] = [{ wch: 10 }, { wch: 10 }, { wch: 30 }, { wch: 8 }, { wch: 9 }, { wch: 11 }, { wch: 9 }, { wch: 13 }, { wch: 12 }, { wch: 13 }, { wch: 18 }];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'الحصر');
+
+            const fileName = `حصر_${item.name}_${cont.name}.xlsx`.replace(/\s+/g, '_');
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const file = new File([blob], fileName, { type: blob.type });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ title, text: `كشف ${title}`, files: [file] });
+                    showToast('تم فتح واجهة المشاركة بنجاح');
+                    return;
+                } catch (err) {
+                    if (err.name !== 'AbortError') console.warn(err);
+                }
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف Excel بنجاح');
+        }
+
+        // Initial Boot
+        initTheme();
+        render();
+    </script>
+</body>
+</html>
