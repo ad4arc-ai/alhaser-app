@@ -145,9 +145,9 @@
                     <button id="themeToggleBtn" onclick="toggleTheme()" title="تبديل الثيم فاتح/داكن" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-engamber-400 flex items-center justify-center transition">
                         <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
                     </button>
-                    <!-- Units Manager Button -->
-                    <button onclick="openUnitsModal()" title="إدارة الوحدات والمعادلات" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-                        <i class="fa-solid fa-sliders text-sm"></i>
+                    <!-- Options Drawer Button (Replaced Units Button) -->
+                    <button onclick="openOptionsDrawer()" title="خيارات التطبيق والمزامنة" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
                     </button>
                 </div>
             </div>
@@ -164,15 +164,100 @@
 
         <!-- Sticky Bottom Action Bar (Only visible in Measurement Sheet, locked inside 480px shell) -->
         <div id="stickyFooter" class="hidden sticky bottom-0 left-0 right-0 z-20 bg-white/95 dark:bg-blueprint-800/95 backdrop-blur-md border-t border-slate-200 dark:border-blueprint-700 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] p-3">
-            <div class="flex items-center gap-2.5">
-                <button onclick="openAddActivityModal()" class="px-3.5 py-2.5 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 hover:bg-blueprint-200 dark:hover:bg-blueprint-600 text-blueprint-800 dark:text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shrink-0">
+            <div class="flex items-center gap-2">
+                <button onclick="openAddActivityModal()" class="px-3 py-2.5 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 hover:bg-blueprint-200 dark:hover:bg-blueprint-600 text-blueprint-800 dark:text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shrink-0">
                     <i class="fa-solid fa-plus-circle text-engamber-600 dark:text-engamber-400"></i>
                     <span>نشاط جديد</span>
                 </button>
-                <button onclick="exportToExcelAndShare()" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-l from-engamber-500 to-engamber-600 hover:from-engamber-600 hover:to-engamber-700 text-blueprint-900 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-engamber-500/20 transition">
+                <button onclick="exportToExcelAndShare()" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md transition">
                     <i class="fa-solid fa-file-excel text-sm"></i>
-                    <span>حفظ وتصدير Excel ومشاركة</span>
+                    <span>تصدير EXCEL</span>
                 </button>
+                <button onclick="exportToPdfAndShare()" class="flex-1 px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md transition">
+                    <i class="fa-solid fa-file-pdf text-sm"></i>
+                    <span>تصدير PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         OPTIONS SIDE DRAWER
+         ========================================== -->
+    <div id="optionsDrawerOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex justify-start" onclick="if(event.target === this) closeOptionsDrawer()">
+        <div class="w-80 max-w-[85vw] h-full bg-white dark:bg-blueprint-800 shadow-2xl border-l border-slate-200 dark:border-blueprint-700 flex flex-col">
+            <div class="px-4 py-4 bg-blueprint-800 dark:bg-[#0d1f33] text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <img src="./HSR-LOGO.jpg" alt="حصر" class="w-8 h-8 rounded-lg object-cover border border-engamber-400/60" onerror="this.style.display='none'">
+                    <div>
+                        <h3 class="font-extrabold text-sm leading-tight">خيارات تطبيق حصر</h3>
+                        <p class="text-[10px] text-blueprint-200">المزامنة والإعدادات</p>
+                    </div>
+                </div>
+                <button onclick="closeOptionsDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                <!-- Local Sync Section -->
+                <div class="p-3.5 rounded-2xl bg-blueprint-50 dark:bg-blueprint-900/70 border border-slate-200 dark:border-blueprint-700 space-y-2.5">
+                    <h4 class="text-xs font-extrabold text-blueprint-800 dark:text-engamber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i>
+                        مزامنة محلية (استيراد / تصدير)
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportFullBackup()" class="py-2.5 px-3 rounded-xl bg-blueprint-800 dark:bg-blueprint-700 hover:bg-blueprint-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-file-export text-engamber-400"></i>
+                            <span>تصدير</span>
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-engamber-500 hover:bg-engamber-600 text-blueprint-900 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>استيراد</span>
+                            <input id="importSyncFileInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportSyncFile(event)">
+                        </label>
+                    </div>
+                    <p class="text-[10px] text-slate-500 dark:text-blueprint-300 leading-relaxed">
+                        الاستيراد يتم بالدمج الذكي مع الحفاظ على البيانات الحالية وتنبيهك عند وجود تكرار.
+                    </p>
+                </div>
+
+                <!-- Units Manager Button -->
+                <button onclick="closeOptionsDrawer(); openUnitsModal();" class="w-full p-3.5 rounded-2xl bg-white dark:bg-blueprint-900/60 border border-slate-200 dark:border-blueprint-700 hover:border-engamber-500 text-right flex items-center justify-between transition">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-ruler-combined"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold text-blueprint-900 dark:text-white">وحدات القياس</div>
+                            <div class="text-[10px] text-slate-500 dark:text-blueprint-300">استعراض وإضافة وحدات ومعادلات</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+                </button>
+
+                <!-- Reset App Button -->
+                <button onclick="confirmResetApp()" class="w-full p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 text-right flex items-center justify-between transition">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold text-rose-700 dark:text-rose-300">تهيئة التطبيق</div>
+                            <div class="text-[10px] text-rose-500 dark:text-rose-400">مسح جميع البيانات وإعادة الفتح</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-trash-arrow-up text-xs text-rose-500"></i>
+                </button>
+            </div>
+
+            <!-- Footer Version & Credit -->
+            <div class="p-4 border-t border-slate-200 dark:border-blueprint-700 bg-blueprint-50 dark:bg-blueprint-900/80 text-[10px] text-slate-600 dark:text-blueprint-300 flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono font-extrabold text-blueprint-800 dark:text-engamber-400">V-01-00_20270101_1616</span>
+                    <span class="font-bold">إعداد م. أحمد داود</span>
+                </div>
+                <div class="text-left text-slate-500 dark:text-blueprint-400">مدير أعمال المكتب الفني</div>
             </div>
         </div>
     </div>
@@ -199,10 +284,6 @@
                     <p id="rowEditorSubtitle" class="text-[11px] text-engamber-600 dark:text-engamber-400 font-bold truncate"></p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="smartVoiceBtn" onclick="startVoiceInput('smart')" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-l from-engamber-500 to-engamber-600 text-blueprint-900 text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>إملاء ذكي</span>
-                    </button>
                     <button onclick="closeRowEditor()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200">
                         <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
@@ -301,12 +382,12 @@
                     <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1">نسبة الإنجاز (%)</label>
                     <div class="flex items-center gap-2.5">
                         <div class="relative flex-1 flex items-center">
-                            <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="100" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-extrabold text-engamber-600 dark:text-engamber-400 text-left transition">
+                            <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" placeholder="0" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-extrabold text-engamber-600 dark:text-engamber-400 text-left transition">
                             <button type="button" data-clear-btn onclick="clearInputField('inpProgress')" class="hidden absolute left-1.5 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
                                 <i class="fa-solid fa-xmark text-xs"></i>
                             </button>
                         </div>
-                        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
+                        <div id="progressBadgeWrap" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
                             المنجز: <span id="liveCompletedQty">0.00</span>
                         </div>
                     </div>
@@ -320,10 +401,10 @@
                         <button type="button" data-clear-btn onclick="clearInputField('inpNotes')" class="hidden absolute left-10 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition" title="تفريغ الخلية">
                             <i class="fa-solid fa-xmark text-xs"></i>
                         </button>
-                        <button type="button" onclick="startVoiceInput('inpNotes')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 hover:bg-engamber-50 text-engamber-600 dark:text-engamber-400 flex items-center justify-center transition" title="إملاء صوتي">
-                            <i class="fa-solid fa-microphone text-xs"></i>
-                        </button>
-                    </div>
+                <!-- Progress Validation Error Message -->
+                <div id="progressErrorBanner" class="hidden p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-300 text-xs font-extrabold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-rose-500 shrink-0"></i>
+                    <span>خطأ: نسبة الإنجاز يجب ألا تتجاوز 100%. يرجى إعادة إدخال النسبة الصحيحة.</span>
                 </div>
 
                 <!-- Action Buttons -->
@@ -394,8 +475,10 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1.5">وحدة القياس والمعادلة</label>
-                    <select id="actUnitSelect" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 focus:ring-2 focus:ring-engamber-500/20 outline-none text-sm font-semibold">
-                    </select>
+                    <input type="hidden" id="actUnitSelect" value="">
+                    <div id="actUnitList" class="max-h-52 overflow-y-auto space-y-1.5 p-1.5 rounded-2xl border border-slate-200 dark:border-blueprint-600 bg-blueprint-50/70 dark:bg-blueprint-900 custom-scrollbar">
+                        <!-- Rendered dynamically with bold unit name and lighter formula -->
+                    </div>
                 </div>
                 <button type="submit" class="w-full py-3 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 font-extrabold text-sm shadow-md transition">إضافة النشاط</button>
             </form>
@@ -610,6 +693,59 @@
         let nav = { level: 1, projectId: null, itemId: null, contractorId: null };
         let currentEdit = { activityId: null, rowId: null };
         let simpleModalCallback = null;
+        let searchQuery = '';
+        let sortConfig = { by: 'name', dir: 'asc' }; // by: 'name' | 'date', dir: 'asc' | 'desc'
+
+        function openOptionsDrawer() { document.getElementById('optionsDrawerOverlay').classList.remove('hidden'); }
+        function closeOptionsDrawer() { document.getElementById('optionsDrawerOverlay').classList.add('hidden'); }
+
+        function confirmResetApp() {
+            localStorage.removeItem(STORAGE_KEY);
+            appData = getInitialState();
+            nav = { level: 1, projectId: null, itemId: null, contractorId: null };
+            searchQuery = '';
+            closeOptionsDrawer();
+            render();
+            showToast('تمت تهيئة التطبيق ومسح البيانات');
+        }
+
+        function sortRecords(list) {
+            const arr = [...list];
+            arr.sort((a, b) => {
+                let cmp = 0;
+                if (sortConfig.by === 'date') {
+                    cmp = (a.createdAt || 0) - (b.createdAt || 0);
+                } else {
+                    cmp = (a.name || '').localeCompare(b.name || '', 'ar');
+                }
+                return sortConfig.dir === 'asc' ? cmp : -cmp;
+            });
+            return arr;
+        }
+
+        function toggleSortBy() {
+            sortConfig.by = sortConfig.by === 'name' ? 'date' : 'name';
+            render();
+        }
+
+        function toggleSortDir() {
+            sortConfig.dir = sortConfig.dir === 'asc' ? 'desc' : 'asc';
+            render();
+        }
+
+        function getSortBarHtml() {
+            return `
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleSortBy()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-blueprint-800 border border-slate-200 dark:border-blueprint-700 text-[10px] font-bold text-blueprint-700 dark:text-blueprint-200 flex items-center gap-1 hover:border-engamber-500 transition">
+                        <i class="fa-solid ${sortConfig.by === 'name' ? 'fa-font' : 'fa-calendar-days'} text-engamber-500"></i>
+                        <span>${sortConfig.by === 'name' ? 'أبجدياً' : 'التاريخ'}</span>
+                    </button>
+                    <button onclick="toggleSortDir()" class="w-7 h-7 rounded-lg bg-white dark:bg-blueprint-800 border border-slate-200 dark:border-blueprint-700 text-[10px] text-blueprint-700 dark:text-blueprint-200 flex items-center justify-center hover:border-engamber-500 transition" title="${sortConfig.dir === 'asc' ? 'تصاعدي' : 'تنازلي'}">
+                        <i class="fa-solid ${sortConfig.dir === 'asc' ? 'fa-arrow-up-short-wide' : 'fa-arrow-down-wide-short'} text-engamber-500"></i>
+                    </button>
+                </div>
+            `;
+        }
 
         function saveData() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -738,18 +874,77 @@
         }
 
         function renderProjects(container) {
+            const q = searchQuery.trim().toLowerCase();
             let html = `
-                <div class="flex items-center justify-between mb-3.5">
-                    <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">المشاريع (${appData.projects.length})</h2>
-                    <button onclick="openAddProject()" class="px-3.5 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 hover:bg-blueprint-700 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
-                        <i class="fa-solid fa-plus"></i> مشروع جديد
+                <div class="mb-3">
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3 text-slate-400 text-xs"></i>
+                        <input id="globalSearchInput" type="text" value="${searchQuery}" oninput="searchQuery = this.value; render();" placeholder="ابحث في المشاريع، البنود، أو المقاولين..." class="w-full pr-9 pl-9 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-700 bg-white dark:bg-blueprint-800 text-blueprint-900 dark:text-white text-xs font-semibold outline-none focus:border-engamber-500 transition">
+                        ${searchQuery ? `<button onclick="searchQuery=''; render();" class="absolute left-2 w-6 h-6 rounded-md text-rose-500 hover:bg-rose-50 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>` : ''}
+                    </div>
+                </div>
+            `;
+
+            if (q) {
+                const results = [];
+                appData.projects.forEach(p => {
+                    if (p.name.toLowerCase().includes(q)) {
+                        results.push({ type: 'مشروع', icon: 'fa-building', title: p.name, subtitle: `${p.items.length} بنود`, action: `nav.projectId='${p.id}'; nav.level=2; pushNavHistory(); render();` });
+                    }
+                    p.items.forEach(i => {
+                        if (i.name.toLowerCase().includes(q)) {
+                            results.push({ type: 'بند', icon: 'fa-briefcase', title: i.name, subtitle: `المشروع: ${p.name}`, action: `nav.projectId='${p.id}'; nav.itemId='${i.id}'; nav.level=3; pushNavHistory(); render();` });
+                        }
+                        i.contractors.forEach(c => {
+                            if (c.name.toLowerCase().includes(q)) {
+                                results.push({ type: 'مقاول', icon: 'fa-hard-hat', title: c.name, subtitle: `${p.name} • ${i.name}`, action: `nav.projectId='${p.id}'; nav.itemId='${i.id}'; nav.contractorId='${c.id}'; nav.level=4; pushNavHistory(); render();` });
+                            }
+                        });
+                    });
+                });
+                html += `<h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200 mb-2.5">نتائج البحث (${results.length})</h2><div class="space-y-2">`;
+                if (results.length === 0) {
+                    html += `<div class="bg-white dark:bg-blueprint-800 rounded-2xl p-6 text-center text-xs text-slate-400">لا توجد نتائج مطابقة لـ "${searchQuery}"</div>`;
+                } else {
+                    results.forEach(res => {
+                        html += `
+                            <div onclick="${res.action}" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3 border border-slate-200 dark:border-blueprint-700 hover:border-engamber-500 cursor-pointer flex items-center gap-3 transition">
+                                <div class="w-10 h-10 rounded-xl bg-engamber-100 dark:bg-engamber-900/40 text-engamber-700 dark:text-engamber-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid ${res.icon}"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-700 dark:text-blueprint-200">${res.type}</span>
+                                        <h3 class="font-extrabold text-blueprint-900 dark:text-white text-xs truncate">${res.title}</h3>
+                                    </div>
+                                    <p class="text-[10px] text-slate-500 dark:text-blueprint-300 truncate mt-0.5">${res.subtitle}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                html += `</div>`;
+                container.innerHTML = html;
+                const sInp = document.getElementById('globalSearchInput');
+                if (sInp) { sInp.focus(); sInp.setSelectionRange(sInp.value.length, sInp.value.length); }
+                return;
+            }
+
+            html += `
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">المشاريع (${appData.projects.length})</h2>
+                        ${getSortBarHtml()}
+                    </div>
+                    <button onclick="openAddProject()" class="px-3 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 hover:bg-blueprint-700 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition shrink-0">
+                        <i class="fa-solid fa-plus"></i> جديد
                     </button>
                 </div>
                 <div class="space-y-2.5">
             `;
-            appData.projects.forEach(p => {
+            sortRecords(appData.projects).forEach(p => {
                 html += `
-                    <div onclick="nav.projectId='${p.id}'; nav.level=2; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 dark:hover:border-engamber-400 transition cursor-pointer flex items-center justify-between gap-3 group">
+                    <div onclick="nav.projectId='${p.id}'; nav.level=2; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 dark:hover:border-engamber-400 transition cursor-pointer flex items-center justify-between gap-2 group">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-building text-lg"></i>
@@ -759,7 +954,10 @@
                                 <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${p.items.length} بنود مسجلة</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button onclick="event.stopPropagation(); shareEntitySync('project', '${p.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-emerald-600 flex items-center justify-center transition" title="مشاركة الحقيبة">
+                                <i class="fa-solid fa-share-nodes text-xs"></i>
+                            </button>
                             <button onclick="event.stopPropagation(); editProject('${p.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-engamber-600 dark:hover:text-engamber-400 flex items-center justify-center transition" title="تعديل الاسم">
                                 <i class="fa-solid fa-pen text-xs"></i>
                             </button>
@@ -776,17 +974,20 @@
 
         function renderItems(container, project) {
             let html = `
-                <div class="flex items-center justify-between mb-3.5">
-                    <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">البنود (${project.items.length})</h2>
-                    <button onclick="openAddItem()" class="px-3.5 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
-                        <i class="fa-solid fa-plus"></i> بند جديد
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">البنود (${project.items.length})</h2>
+                        ${getSortBarHtml()}
+                    </div>
+                    <button onclick="openAddItem()" class="px-3 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition shrink-0">
+                        <i class="fa-solid fa-plus"></i> جديد
                     </button>
                 </div>
                 <div class="space-y-2.5">
             `;
-            project.items.forEach(item => {
+            sortRecords(project.items).forEach(item => {
                 html += `
-                    <div onclick="nav.itemId='${item.id}'; nav.level=3; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
+                    <div onclick="nav.itemId='${item.id}'; nav.level=3; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-briefcase text-lg"></i>
@@ -796,7 +997,10 @@
                                 <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${item.contractors.length} مقاولين</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button onclick="event.stopPropagation(); shareEntitySync('item', '${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-emerald-600 flex items-center justify-center transition" title="مشاركة البند">
+                                <i class="fa-solid fa-share-nodes text-xs"></i>
+                            </button>
                             <button onclick="event.stopPropagation(); editItem('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-engamber-600 dark:hover:text-engamber-400 flex items-center justify-center transition" title="تعديل الاسم">
                                 <i class="fa-solid fa-pen text-xs"></i>
                             </button>
@@ -813,10 +1017,13 @@
 
         function renderContractors(container, item) {
             let html = `
-                <div class="flex items-center justify-between mb-3.5">
-                    <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">المقاولون / المنفذون (${item.contractors.length})</h2>
-                    <button onclick="openAddContractor()" class="px-3.5 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
-                        <i class="fa-solid fa-plus"></i> مقاول جديد
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs font-extrabold text-blueprint-600 dark:text-blueprint-200">المقاولون (${item.contractors.length})</h2>
+                        ${getSortBarHtml()}
+                    </div>
+                    <button onclick="openAddContractor()" class="px-3 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition shrink-0">
+                        <i class="fa-solid fa-plus"></i> جديد
                     </button>
                 </div>
             `;
@@ -827,9 +1034,9 @@
                 </div>`;
             } else {
                 html += `<div class="space-y-2.5">`;
-                item.contractors.forEach(cont => {
+                sortRecords(item.contractors).forEach(cont => {
                     html += `
-                        <div onclick="nav.contractorId='${cont.id}'; nav.level=4; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-3">
+                        <div onclick="nav.contractorId='${cont.id}'; nav.level=4; pushNavHistory(); render();" class="bg-white dark:bg-blueprint-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-blueprint-700 shadow-xs hover:border-engamber-500 transition cursor-pointer flex items-center justify-between gap-2">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-11 h-11 rounded-xl bg-engamber-100 dark:bg-engamber-900/40 text-engamber-700 dark:text-engamber-400 flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-hard-hat text-lg"></i>
@@ -839,14 +1046,17 @@
                                     <p class="text-[11px] text-slate-500 dark:text-blueprint-300 font-medium">${cont.activities.length} أنشطة تمتير</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="event.stopPropagation(); editContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-engamber-600 dark:hover:text-engamber-400 flex items-center justify-center transition" title="تعديل الاسم">
-                                <i class="fa-solid fa-pen text-xs"></i>
-                            </button>
-                            <button onclick="event.stopPropagation(); deleteContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition" title="حذف">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </div>
+                            <div class="flex items-center gap-0.5 shrink-0">
+                                <button onclick="event.stopPropagation(); shareEntitySync('contractor', '${cont.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-emerald-600 flex items-center justify-center transition" title="مشاركة المقاول">
+                                    <i class="fa-solid fa-share-nodes text-xs"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); editContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-engamber-600 dark:hover:text-engamber-400 flex items-center justify-center transition" title="تعديل الاسم">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); deleteContractor('${cont.id}')" class="w-8 h-8 rounded-lg text-slate-300 dark:text-blueprint-500 hover:text-rose-500 flex items-center justify-center transition" title="حذف">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
                         </div>
                     `;
                 });
@@ -976,7 +1186,7 @@
 
             const isNew = !rowId;
             const row = isNew
-                ? { floor: '', section: '', location: '', count: 1, length: '', width: '', height: '', progress: 100, notes: '' }
+                ? { floor: '', section: '', location: '', count: '', length: '', width: '', height: '', progress: 0, notes: '' }
                 : act.rows.find(r => r.id === rowId);
 
             document.getElementById('rowEditorTitle').textContent = isNew ? 'إضافة سطر تمتير جديد' : 'تحرير سطر التمتير';
@@ -986,13 +1196,13 @@
             document.getElementById('inpFloor').value = row.floor || '';
             document.getElementById('inpSection').value = row.section || '';
             document.getElementById('inpLocation').value = row.location || '';
-            document.getElementById('inpCount').value = row.count ?? 1;
+            document.getElementById('inpCount').value = row.count ?? '';
             document.getElementById('inpLength').value = row.length ?? '';
             document.getElementById('inpWidth').value = row.width ?? '';
             document.getElementById('inpHeight').value = row.height ?? '';
-            document.getElementById('inpProgress').value = row.progress ?? 100;
+            document.getElementById('inpProgress').value = isNew ? 0 : (row.progress ?? 0);
             document.getElementById('inpNotes').value = row.notes || '';
-
+            document.getElementById('progressErrorBanner')?.classList.add('hidden');
             document.getElementById('grpLength').classList.toggle('hidden', act.formula === 'count_only');
             document.getElementById('grpWidth').classList.toggle('hidden', act.formula === 'count_only' || act.formula === 'count_len');
             document.getElementById('grpHeight').classList.toggle('hidden', act.formula !== 'count_len_width_height');
@@ -1028,13 +1238,33 @@
             };
             const qty = calcRowQty(tempRow, act.formula);
             const prog = parseNum(document.getElementById('inpProgress').value);
+            const errBanner = document.getElementById('progressErrorBanner');
+            const badgeWrap = document.getElementById('progressBadgeWrap');
+            if (prog > 100) {
+                errBanner?.classList.remove('hidden');
+                badgeWrap?.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-600');
+                badgeWrap?.classList.remove('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+                document.getElementById('liveCompletedQty').textContent = 'خطأ!';
+            } else {
+                errBanner?.classList.add('hidden');
+                badgeWrap?.classList.remove('bg-rose-50', 'border-rose-300', 'text-rose-600');
+                badgeWrap?.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+                document.getElementById('liveCompletedQty').textContent = fmt(qty * (prog / 100));
+            }
             document.getElementById('liveTotalQty').textContent = `${fmt(qty)} ${act.unit}`;
-            document.getElementById('liveCompletedQty').textContent = fmt(qty * (prog / 100));
         }
 
         function saveRowEditor() {
             const act = getActiveContractor()?.activities.find(a => a.id === currentEdit.activityId);
             if (!act) return;
+
+            const rawProg = parseNum(document.getElementById('inpProgress').value);
+            if (rawProg > 100 || rawProg < 0) {
+                document.getElementById('progressErrorBanner')?.classList.remove('hidden');
+                document.getElementById('inpProgress').focus();
+                showToast('نسبة الإنجاز لا يجب أن تتجاوز 100%', 'warn');
+                return;
+            }
 
             const payload = {
                 id: currentEdit.rowId || createId(),
@@ -1045,7 +1275,7 @@
                 length: act.formula === 'count_only' ? null : parseNum(document.getElementById('inpLength').value),
                 width: (act.formula === 'count_len_width' || act.formula === 'count_len_width_height') ? parseNum(document.getElementById('inpWidth').value) : null,
                 height: act.formula === 'count_len_width_height' ? parseNum(document.getElementById('inpHeight').value) : null,
-                progress: Math.max(0, Math.min(100, parseNum(document.getElementById('inpProgress').value))),
+                progress: rawProg,
                 notes: document.getElementById('inpNotes').value.trim()
             };
 
@@ -1095,10 +1325,18 @@
                 'inpProgress', 'inpNotes',
                 'simpleModalInput', 'actNameInput', 'newUnitName'
             ];
+            const textAutoVoiceIds = new Set(['inpFloor', 'inpSection', 'inpLocation', 'inpNotes', 'simpleModalInput', 'actNameInput', 'newUnitName']);
             const inputs = targetIds.map(id => document.getElementById(id)).filter(Boolean);
             inputs.forEach(inp => {
                 inp.addEventListener('focus', () => {
                     inputs.forEach(other => toggleClearButton(other, other === inp));
+                    const isEmpty = !inp.value || inp.value.trim() === '';
+                    if (isEmpty) {
+                        inp.value = '';
+                        if (textAutoVoiceIds.has(inp.id)) {
+                            startVoiceInput(inp.id, true);
+                        }
+                    }
                 });
                 inp.addEventListener('input', () => {
                     toggleClearButton(inp, document.activeElement === inp);
@@ -1125,12 +1363,32 @@
 
         // AI Voice Input
         let recognition = null;
-        function startVoiceInput(targetId) {
+        function startVoiceInput(targetId, isAuto = false) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
-                showToast('المتصفح لا يدعم الإملاء الصوتي المباشر', 'warn');
+                if (!isAuto) showToast('المتصفح لا يدعم الإملاء الصوتي المباشر', 'warn');
                 return;
             }
+            if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.interimResults = false;
+            const inputEl = document.getElementById(targetId);
+            const btn = inputEl?.parentElement?.querySelector('.voice-btn');
+            if (btn) btn.classList.add('voice-active');
+            showToast('جاري الاستماع... تفضل بالتحدث');
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.trim();
+                if (inputEl) {
+                    inputEl.value = transcript;
+                    toggleClearButton(inputEl, true);
+                }
+                showToast('تم تحويل الصوت إلى نص');
+            };
+            recognition.onerror = () => { if (!isAuto) showToast('تعذر سماع الصوت بوضوح', 'warn'); };
+            recognition.onend = () => { if (btn) btn.classList.remove('voice-active'); };
+            try { recognition.start(); } catch (e) { if (btn) btn.classList.remove('voice-active'); }
+        }
             if (recognition) { recognition.stop(); recognition = null; }
             recognition = new SpeechRecognition();
             recognition.lang = 'ar-SA';
@@ -1159,27 +1417,7 @@
                 }
             };
             recognition.onerror = () => showToast('تعذر سماع الصوت بوضوح', 'warn');
-            recognition.onend = () => { if (btn) btn.classList.remove('voice-active'); };
-            recognition.start();
-        }
-
-        // Modals
-        function openSimpleModal(title, label, callback, initialValue = '') {
-            document.getElementById('simpleModalTitle').textContent = title;
-            document.getElementById('simpleModalLabel').textContent = label;
-            const inp = document.getElementById('simpleModalInput');
-            inp.value = initialValue;
-            simpleModalCallback = callback;
-            document.getElementById('simpleModalOverlay').classList.remove('hidden');
-            setTimeout(() => { inp.focus(); inp.select?.(); toggleClearButton(inp, true); }, 100);
-        }
-        function closeSimpleModal() { document.getElementById('simpleModalOverlay').classList.add('hidden'); }
-        function submitSimpleModal() {
-            const val = document.getElementById('simpleModalInput').value.trim();
-            if (val && simpleModalCallback) simpleModalCallback(val);
-            closeSimpleModal();
-        }
-        function openAddProject() { openSimpleModal('إضافة مشروع جديد', 'اسم المشروع', name => { appData.projects.push({ id: createId(), name, items: [] }); saveData(); render(); showToast('تمت إضافة المشروع'); }); }
+        function openAddProject() { openSimpleModal('إضافة مشروع جديد', 'اسم المشروع', name => { appData.projects.push({ id: createId(), name, createdAt: Date.now(), items: [] }); saveData(); render(); showToast('تمت إضافة المشروع'); }); }
         function editProject(id) {
             const p = appData.projects.find(x => x.id === id);
             if (!p) return;
@@ -1187,7 +1425,7 @@
         }
         function deleteProject(id) { appData.projects = appData.projects.filter(p => p.id !== id); saveData(); render(); }
 
-        function openAddItem() { openSimpleModal('إضافة بند جديد', 'اسم البند', name => { getActiveProject().items.push({ id: createId(), name, contractors: [] }); saveData(); render(); showToast('تمت إضافة البند'); }); }
+        function openAddItem() { openSimpleModal('إضافة بند جديد', 'اسم البند', name => { getActiveProject().items.push({ id: createId(), name, createdAt: Date.now(), contractors: [] }); saveData(); render(); showToast('تمت إضافة البند'); }); }
         function editItem(id) {
             const p = getActiveProject();
             const item = p?.items.find(x => x.id === id);
@@ -1196,7 +1434,7 @@
         }
         function deleteItem(id) { const p = getActiveProject(); p.items = p.items.filter(i => i.id !== id); saveData(); render(); }
 
-        function openAddContractor() { openSimpleModal('إضافة مقاول جديد', 'اسم المقاول أو الفرقة', name => { getActiveItem().contractors.push({ id: createId(), name, activities: [] }); saveData(); render(); showToast('تمت إضافة المقاول'); }); }
+        function openAddContractor() { openSimpleModal('إضافة مقاول جديد', 'اسم المقاول أو الفرقة', name => { getActiveItem().contractors.push({ id: createId(), name, createdAt: Date.now(), activities: [] }); saveData(); render(); showToast('تمت إضافة المقاول'); }); }
         function editContractor(id) {
             const item = getActiveItem();
             const cont = item?.contractors.find(x => x.id === id);
@@ -1206,8 +1444,28 @@
         function deleteContractor(id) { const i = getActiveItem(); i.contractors = i.contractors.filter(c => c.id !== id); saveData(); render(); }
         function deleteActivity(id) { const c = getActiveContractor(); c.activities = c.activities.filter(a => a.id !== id); saveData(); render(); }
 
+        function selectActUnit(val) {
+            document.getElementById('actUnitSelect').value = val;
+            document.querySelectorAll('#actUnitList button').forEach(b => {
+                const active = b.dataset.val === val;
+                b.className = active
+                    ? 'w-full px-3 py-2.5 rounded-xl bg-engamber-500/20 border border-engamber-500 text-right flex items-center justify-between transition'
+                    : 'w-full px-3 py-2.5 rounded-xl bg-white dark:bg-blueprint-800 border border-slate-200 dark:border-blueprint-700 text-right flex items-center justify-between hover:border-engamber-400 transition';
+            });
+        }
+
         function openAddActivityModal() {
-            document.getElementById('actUnitSelect').innerHTML = appData.units.map(u => `<option value="${u.name}|${u.formula}">${u.name} (${FORMULA_LABELS[u.formula]})</option>`).join('');
+            const listEl = document.getElementById('actUnitList');
+            listEl.innerHTML = appData.units.map((u, idx) => {
+                const val = `${u.name}|${u.formula}`;
+                return `
+                    <button type="button" data-val="${val}" onclick="selectActUnit('${val}')" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-blueprint-800 border border-slate-200 dark:border-blueprint-700 text-right flex items-center justify-between gap-2 transition">
+                        <span class="font-extrabold text-sm text-blueprint-900 dark:text-white">${u.name}</span>
+                        <span class="text-[10px] font-medium text-slate-400 dark:text-blueprint-300">${FORMULA_LABELS[u.formula]}</span>
+                    </button>
+                `;
+            }).join('');
+            if (appData.units[0]) selectActUnit(`${appData.units[0].name}|${appData.units[0].formula}`);
             const actInp = document.getElementById('actNameInput');
             actInp.value = '';
             document.getElementById('activityModalOverlay').classList.remove('hidden');
@@ -1320,6 +1578,105 @@
             document.body.appendChild(a); a.click();
             document.body.removeChild(a); URL.revokeObjectURL(url);
             showToast('تم تحميل ملف Excel بنجاح');
+        }
+
+        async function exportToPdfAndShare() {
+            showToast('جاري تجهيز ملف PDF للطباعة والمشاركة...');
+            setTimeout(() => window.print(), 250);
+        }
+
+        // Local Sync: Full & Partial Export + Smart Import Merge
+        async function shareJsonBlob(obj, fileName) {
+            const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+            const file = new File([blob], fileName, { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ title: fileName, files: [file] });
+                    showToast('تم فتح واجهة المشاركة بنجاح');
+                    return;
+                } catch (err) {
+                    if (err.name !== 'AbortError') console.warn(err);
+                }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف المزامنة بنجاح');
+        }
+
+        function exportFullBackup() {
+            shareJsonBlob({ version: 'V-01-00_20270101_1616', exportedAt: Date.now(), type: 'full', data: appData }, `hasr_backup_${Date.now()}.json`);
+        }
+
+        function shareEntitySync(level, id) {
+            if (level === 'project') {
+                const p = appData.projects.find(x => x.id === id);
+                if (p) shareJsonBlob({ version: 'V-01-00_20270101_1616', type: 'partial_project', data: p }, `hasr_project_${p.name}.json`.replace(/\s+/g, '_'));
+            } else if (level === 'item') {
+                const p = getActiveProject();
+                const i = p?.items.find(x => x.id === id);
+                if (p && i) shareJsonBlob({ version: 'V-01-00_20270101_1616', type: 'partial_item', projectName: p.name, data: i }, `hasr_item_${i.name}.json`.replace(/\s+/g, '_'));
+            } else if (level === 'contractor') {
+                const p = getActiveProject();
+                const i = getActiveItem();
+                const c = i?.contractors.find(x => x.id === id);
+                if (p && i && c) shareJsonBlob({ version: 'V-01-00_20270101_1616', type: 'partial_contractor', projectName: p.name, itemName: i.name, data: c }, `hasr_contractor_${c.name}.json`.replace(/\s+/g, '_'));
+            }
+        }
+
+        function handleImportSyncFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.type === 'full' && parsed.data?.projects) {
+                        mergeProjectsSmart(parsed.data.projects);
+                    } else if (parsed.type === 'partial_project' && parsed.data) {
+                        mergeProjectsSmart([parsed.data]);
+                    } else {
+                        showToast('صيغة ملف المزامنة غير مدعومة', 'warn');
+                    }
+                    saveData();
+                    render();
+                    closeOptionsDrawer();
+                } catch (err) {
+                    showToast('تعذر قراءة ملف المزامنة', 'warn');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function mergeProjectsSmart(incomingProjects) {
+            incomingProjects.forEach(incProj => {
+                let targetProj = appData.projects.find(p => p.name === incProj.name);
+                if (!targetProj) {
+                    appData.projects.push(incProj);
+                } else {
+                    (incProj.items || []).forEach(incItem => {
+                        let targetItem = targetProj.items.find(i => i.name === incItem.name);
+                        if (!targetItem) {
+                            targetProj.items.push(incItem);
+                        } else {
+                            (incItem.contractors || []).forEach(incCont => {
+                                const dup = targetItem.contractors.find(c => c.name === incCont.name);
+                                if (dup) {
+                                    let seq = 2;
+                                    while (targetItem.contractors.some(c => c.name === `${seq} - ${incCont.name}`)) seq++;
+                                    incCont.name = `${seq} - ${incCont.name}`;
+                                    showToast(`تم اكتشاف تكرار وإضافة نسخة: ${incCont.name}`);
+                                }
+                                targetItem.contractors.push(incCont);
+                            });
+                        }
+                    });
+                }
+            });
+            showToast('تم الدمج الذكي للبيانات بنجاح');
         }
 
         // Initial Boot
