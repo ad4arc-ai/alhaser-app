@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -17,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- SheetJS for Excel Export -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- SheetJS with Styling Support for Formatted Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -116,6 +117,11 @@
         }
         input[type=number] {
             -moz-appearance: textfield;
+        }
+        /* Print styles for crisp A4 PDF */
+        @media print {
+            body { background: #fff !important; }
+            @page { size: A4 landscape; margin: 10mm; }
         }
     </style>
 </head>
@@ -448,6 +454,25 @@
     </div>
 
     <!-- ==========================================
+         MODAL 2B: Custom Confirm Delete Modal
+         ========================================== -->
+    <div id="confirmModalOverlay" class="fixed inset-0 z-[70] hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeConfirmModal()">
+        <div class="w-full max-w-[360px] bg-white dark:bg-blueprint-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-blueprint-700">
+            <div class="p-5 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirmModalTitle" class="font-extrabold text-blueprint-900 dark:text-white text-sm">تأكيد الحذف</h3>
+                <p id="confirmModalMessage" class="text-xs text-slate-600 dark:text-blueprint-200 leading-relaxed">هل أنت متأكد من الحذف؟ لا يمكن التراجع عن هذه العملية.</p>
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="button" onclick="executeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs transition">نعم، احذف</button>
+                    <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-blueprint-700 hover:bg-slate-200 text-blueprint-800 dark:text-white font-bold text-xs transition">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
          MODAL 3: Add Activity Modal
          ========================================== -->
     <div id="activityModalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeActivityModal()">
@@ -691,20 +716,77 @@
         let nav = { level: 1, projectId: null, itemId: null, contractorId: null };
         let currentEdit = { activityId: null, rowId: null };
         let simpleModalCallback = null;
+        let confirmModalCallback = null;
         let searchQuery = '';
         let sortConfig = { by: 'name', dir: 'asc' }; // by: 'name' | 'date', dir: 'asc' | 'desc'
+
+        // Generic Simple Modal (Add / Edit Project, Item, Contractor)
+        function openSimpleModal(title, label, callback, initialValue = '') {
+            document.getElementById('simpleModalTitle').textContent = title;
+            document.getElementById('simpleModalLabel').textContent = label;
+            const inp = document.getElementById('simpleModalInput');
+            inp.value = initialValue || '';
+            simpleModalCallback = callback;
+            document.getElementById('simpleModalOverlay').classList.remove('hidden');
+            setTimeout(() => {
+                inp.focus();
+                if (initialValue) inp.select();
+                toggleClearButton(inp, true);
+            }, 120);
+        }
+
+        function closeSimpleModal() {
+            document.getElementById('simpleModalOverlay').classList.add('hidden');
+            simpleModalCallback = null;
+        }
+
+        function submitSimpleModal() {
+            const val = document.getElementById('simpleModalInput').value.trim();
+            if (!val) {
+                showToast('يرجى إدخال الاسم أولاً', 'warn');
+                return;
+            }
+            const cb = simpleModalCallback;
+            closeSimpleModal();
+            if (typeof cb === 'function') cb(val);
+        }
+
+        // Custom Safe Confirm Delete Modal (Replaces native confirm)
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            confirmModalCallback = onConfirm;
+            document.getElementById('confirmModalOverlay').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModalOverlay').classList.add('hidden');
+            confirmModalCallback = null;
+        }
+
+        function executeConfirmModal() {
+            const cb = confirmModalCallback;
+            closeConfirmModal();
+            if (typeof cb === 'function') cb();
+        }
 
         function openOptionsDrawer() { document.getElementById('optionsDrawerOverlay').classList.remove('hidden'); }
         function closeOptionsDrawer() { document.getElementById('optionsDrawerOverlay').classList.add('hidden'); }
 
         function confirmResetApp() {
-            localStorage.removeItem(STORAGE_KEY);
-            appData = getInitialState();
-            nav = { level: 1, projectId: null, itemId: null, contractorId: null };
-            searchQuery = '';
-            closeOptionsDrawer();
-            render();
-            showToast('تمت تهيئة التطبيق ومسح البيانات');
+            openConfirmModal(
+                'تهيئة التطبيق',
+                'سيتم مسح جميع المشاريع والبيانات المحفوظة على هذا الجهاز وإعادة التطبيق لحالته الافتراضية. هل أنت متأكد؟',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    appData = getInitialState();
+                    nav = { level: 1, projectId: null, itemId: null, contractorId: null };
+                    searchQuery = '';
+                    closeOptionsDrawer();
+                    render();
+                    showToast('تمت تهيئة التطبيق ومسح البيانات');
+                }
+            );
         }
 
         function sortRecords(list) {
@@ -1293,52 +1375,12 @@
         function deleteCurrentRow() {
             const act = getActiveContractor()?.activities.find(a => a.id === currentEdit.activityId);
             if (!act || !currentEdit.rowId) return;
-            act.rows = act.rows.filter(r => r.id !== currentEdit.rowId);
-            saveData();
-            closeRowEditor();
-            render();
-            showToast('تم حذف السطر');
-        }
-
-        // Clear Button Helpers for Focused/Entered Inputs
-        function clearInputField(inputId) {
-            const el = document.getElementById(inputId);
-            if (!el) return;
-            el.value = '';
-            el.focus();
-            updateLiveRowCalc();
-            toggleClearButton(el, true);
-        }
-
-        function toggleClearButton(inputEl, show) {
-            const parent = inputEl.parentElement;
-            const btn = parent?.querySelector('[data-clear-btn]');
-            if (btn) btn.classList.toggle('hidden', !show);
-        }
-
-        function initRowInputClearButtons() {
-            const targetIds = [
-                'inpFloor', 'inpSection', 'inpLocation',
-                'inpCount', 'inpLength', 'inpWidth', 'inpHeight',
-                'inpProgress', 'inpNotes',
-                'simpleModalInput', 'actNameInput', 'newUnitName'
-            ];
-            const textAutoVoiceIds = new Set(['inpFloor', 'inpSection', 'inpLocation', 'inpNotes', 'simpleModalInput', 'actNameInput', 'newUnitName']);
-            const inputs = targetIds.map(id => document.getElementById(id)).filter(Boolean);
-            inputs.forEach(inp => {
-                inp.addEventListener('focus', () => {
-                    inputs.forEach(other => toggleClearButton(other, other === inp));
-                    const isEmpty = !inp.value || inp.value.trim() === '';
-                    if (isEmpty) {
-                        inp.value = '';
-                        if (textAutoVoiceIds.has(inp.id)) {
-                            startVoiceInput(inp.id, true);
-                        }
-                    }
-                });
-                inp.addEventListener('input', () => {
-                    toggleClearButton(inp, document.activeElement === inp);
-                });
+            openConfirmModal('حذف السطر', 'هل أنت متأكد من حذف هذا السطر من كشف التمتير؟', () => {
+                act.rows = act.rows.filter(r => r.id !== currentEdit.rowId);
+                saveData();
+                closeRowEditor();
+                render();
+                showToast('تم حذف السطر');
             });
         }
         initRowInputClearButtons();
@@ -1394,7 +1436,14 @@
             if (!p) return;
             openSimpleModal('تعديل اسم المشروع', 'اسم المشروع', name => { p.name = name; saveData(); render(); showToast('تم تحديث اسم المشروع'); }, p.name);
         }
-        function deleteProject(id) { appData.projects = appData.projects.filter(p => p.id !== id); saveData(); render(); }
+        function deleteProject(id) {
+            const p = appData.projects.find(x => x.id === id);
+            if (!p) return;
+            openConfirmModal('حذف المشروع', `هل أنت متأكد من حذف مشروع "${p.name}" بجميع بنوده ومقاوليه؟`, () => {
+                appData.projects = appData.projects.filter(x => x.id !== id);
+                saveData(); render(); showToast('تم حذف المشروع');
+            });
+        }
 
         function openAddItem() { openSimpleModal('إضافة بند جديد', 'اسم البند', name => { getActiveProject().items.push({ id: createId(), name, createdAt: Date.now(), contractors: [] }); saveData(); render(); showToast('تمت إضافة البند'); }); }
         function editItem(id) {
@@ -1403,7 +1452,15 @@
             if (!item) return;
             openSimpleModal('تعديل اسم البند', 'اسم البند', name => { item.name = name; saveData(); render(); showToast('تم تحديث اسم البند'); }, item.name);
         }
-        function deleteItem(id) { const p = getActiveProject(); p.items = p.items.filter(i => i.id !== id); saveData(); render(); }
+        function deleteItem(id) {
+            const p = getActiveProject();
+            const item = p?.items.find(x => x.id === id);
+            if (!item) return;
+            openConfirmModal('حذف البند', `هل أنت متأكد من حذف بند "${item.name}" بجميع مقاوليه؟`, () => {
+                p.items = p.items.filter(i => i.id !== id);
+                saveData(); render(); showToast('تم حذف البند');
+            });
+        }
 
         function openAddContractor() { openSimpleModal('إضافة مقاول جديد', 'اسم المقاول أو الفرقة', name => { getActiveItem().contractors.push({ id: createId(), name, createdAt: Date.now(), activities: [] }); saveData(); render(); showToast('تمت إضافة المقاول'); }); }
         function editContractor(id) {
@@ -1412,35 +1469,305 @@
             if (!cont) return;
             openSimpleModal('تعديل اسم المقاول', 'اسم المقاول أو الفرقة', name => { cont.name = name; saveData(); render(); showToast('تم تحديث اسم المقاول'); }, cont.name);
         }
-        function deleteContractor(id) { const i = getActiveItem(); i.contractors = i.contractors.filter(c => c.id !== id); saveData(); render(); }
-        function deleteActivity(id) { const c = getActiveContractor(); c.activities = c.activities.filter(a => a.id !== id); saveData(); render(); }
-
-        function selectActUnit(val) {
-            document.getElementById('actUnitSelect').value = val;
-            document.querySelectorAll('#actUnitList button').forEach(b => {
-                const active = b.dataset.val === val;
-                b.className = active
-                    ? 'w-full px-3 py-2.5 rounded-xl bg-engamber-500/20 border border-engamber-500 text-right flex items-center justify-between transition'
-                    : 'w-full px-3 py-2.5 rounded-xl bg-white dark:bg-blueprint-800 border border-slate-200 dark:border-blueprint-700 text-right flex items-center justify-between hover:border-engamber-400 transition';
+        function deleteContractor(id) {
+            const i = getActiveItem();
+            const cont = i?.contractors.find(x => x.id === id);
+            if (!cont) return;
+            openConfirmModal('حذف المقاول', `هل أنت متأكد من حذف حقيبة المقاول "${cont.name}" وجميع أنشطة التمتير بداخلها؟`, () => {
+                i.contractors = i.contractors.filter(c => c.id !== id);
+                saveData(); render(); showToast('تم حذف المقاول');
             });
         }
+        function deleteActivity(id) {
+            const c = getActiveContractor();
+            const act = c?.activities.find(x => x.id === id);
+            if (!act) return;
+            openConfirmModal('حذف النشاط', `هل أنت متأكد من حذف نشاط "${act.name}" بجميع سطوره؟`, () => {
+                c.activities = c.activities.filter(a => a.id !== id);
+                saveData(); render(); showToast('تم حذف النشاط');
+            });
+        }
+        // Formatted Excel Export & Share (with Colors, Borders, Alignment, RTL)
+        async function exportToExcelAndShare() {
+            const proj = getActiveProject();
+            const item = getActiveItem();
+            const cont = getActiveContractor();
+            if (!proj || !item || !cont) return;
 
-        function openAddActivityModal() {
-            const listEl = document.getElementById('actUnitList');
-            listEl.innerHTML = appData.units.map((u, idx) => {
-                const val = `${u.name}|${u.formula}`;
-                return `
-                    <button type="button" data-val="${val}" onclick="selectActUnit('${val}')" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-blueprint-800 border border-slate-200 dark:border-blueprint-700 text-right flex items-center justify-between gap-2 transition">
-                        <span class="font-extrabold text-sm text-blueprint-900 dark:text-white">${u.name}</span>
-                        <span class="text-[10px] font-medium text-slate-400 dark:text-blueprint-300">${FORMULA_LABELS[u.formula]}</span>
-                    </button>
+            const borderThin = {
+                top: { style: 'thin', color: { rgb: '94A3B8' } },
+                bottom: { style: 'thin', color: { rgb: '94A3B8' } },
+                left: { style: 'thin', color: { rgb: '94A3B8' } },
+                right: { style: 'thin', color: { rgb: '94A3B8' } }
+            };
+            const styleTitle = {
+                font: { name: 'Cairo', sz: 14, bold: true, color: { rgb: 'FFFFFF' } },
+                fill: { fgColor: { rgb: '102A43' } },
+                alignment: { horizontal: 'center', vertical: 'center', readingOrder: 2 },
+                border: borderThin
+            };
+            const styleHeader = {
+                font: { name: 'Cairo', sz: 11, bold: true, color: { rgb: '102A43' } },
+                fill: { fgColor: { rgb: 'D9E2EC' } },
+                alignment: { horizontal: 'center', vertical: 'center', wrapText: true, readingOrder: 2 },
+                border: borderThin
+            };
+            const styleActHeader = {
+                font: { name: 'Cairo', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
+                fill: { fgColor: { rgb: '243B53' } },
+                alignment: { horizontal: 'right', vertical: 'center', wrapText: true, readingOrder: 2 },
+                border: borderThin
+            };
+            const styleCell = {
+                font: { name: 'Cairo', sz: 10, color: { rgb: '1E293B' } },
+                alignment: { horizontal: 'center', vertical: 'center', wrapText: true, readingOrder: 2 },
+                border: borderThin
+            };
+            const styleCellRight = { ...styleCell, alignment: { horizontal: 'right', vertical: 'center', wrapText: true, readingOrder: 2 } };
+            const styleQty = { ...styleCell, font: { name: 'Cairo', sz: 10, bold: true, color: { rgb: '102A43' } }, fill: { fgColor: { rgb: 'F0F4F8' } } };
+            const styleComp = { ...styleCell, font: { name: 'Cairo', sz: 10, bold: true, color: { rgb: '065F46' } }, fill: { fgColor: { rgb: 'ECFDF5' } } };
+            const styleTotal = {
+                font: { name: 'Cairo', sz: 11, bold: true, color: { rgb: '78350F' } },
+                fill: { fgColor: { rgb: 'FEF3C7' } },
+                alignment: { horizontal: 'center', vertical: 'center', readingOrder: 2 },
+                border: borderThin
+            };
+
+            const rows = [];
+            const title = `حصر ${item.name} - ${cont.name} - ${proj.name}`;
+            rows.push([title, '', '', '', '', '', '', '', '', '', '']);
+            rows.push(['الدور', 'القسم', 'المكان / البيان', 'الكمية', '', '', '', '', 'نسبة الإنجاز', 'كمية الإنجاز', 'ملاحظات']);
+            rows.push(['', '', '', 'العدد', 'الطول', 'عرض/ارتفاع', 'الارتفاع', 'الكمية الكلية', '', '', '']);
+
+            const merges = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+                { s: { r: 1, c: 0 }, e: { r: 2, c: 0 } },
+                { s: { r: 1, c: 1 }, e: { r: 2, c: 1 } },
+                { s: { r: 1, c: 2 }, e: { r: 2, c: 2 } },
+                { s: { r: 1, c: 3 }, e: { r: 1, c: 7 } },
+                { s: { r: 1, c: 8 }, e: { r: 2, c: 8 } },
+                { s: { r: 1, c: 9 }, e: { r: 2, c: 9 } },
+                { s: { r: 1, c: 10 }, e: { r: 2, c: 10 } }
+            ];
+
+            const actRowsMeta = [];
+            const totalRowsMeta = [];
+
+            cont.activities.forEach(act => {
+                const actRowIdx = rows.length;
+                rows.push([`${act.name}  (${act.unit})`, '', '', '', '', '', '', '', '', '', '']);
+                merges.push({ s: { r: actRowIdx, c: 0 }, e: { r: actRowIdx, c: 10 } });
+                actRowsMeta.push(actRowIdx);
+
+                let sumQty = 0, sumComp = 0;
+                act.rows.forEach(r => {
+                    const q = calcRowQty(r, act.formula);
+                    const p = parseNum(r.progress);
+                    const comp = q * (p / 100);
+                    sumQty += q; sumComp += comp;
+                    rows.push([
+                        r.floor || '', r.section || '', r.location || '',
+                        r.count ?? '', r.length ?? '', r.width ?? '', r.height ?? '',
+                        Number(q.toFixed(2)), `${p.toFixed(2)}%`, Number(comp.toFixed(2)), r.notes || ''
+                    ]);
+                });
+
+                const overallPct = sumQty > 0 ? (sumComp / sumQty) * 100 : 0;
+                const totRowIdx = rows.length;
+                rows.push(['الإجمالي', '', '', '', '', '', '', Number(sumQty.toFixed(2)), `${overallPct.toFixed(2)}%`, Number(sumComp.toFixed(2)), act.unit]);
+                merges.push({ s: { r: totRowIdx, c: 0 }, e: { r: totRowIdx, c: 6 } });
+                totalRowsMeta.push(totRowIdx);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!merges'] = merges;
+            ws['!views'] = [{ rightToLeft: true }];
+            ws['!cols'] = [{ wch: 11 }, { wch: 11 }, { wch: 32 }, { wch: 8 }, { wch: 9 }, { wch: 11 }, { wch: 9 }, { wch: 14 }, { wch: 13 }, { wch: 14 }, { wch: 18 }];
+            ws['!rows'] = rows.map((_, i) => ({ hpt: i === 0 ? 30 : (i <= 2 ? 22 : (actRowsMeta.includes(i) ? 24 : 20)) }));
+
+            // Apply styles to all cells
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r; R <= range.e.r; R++) {
+                for (let C = range.s.c; C <= range.e.c; C++) {
+                    const addr = XLSX.utils.encode_cell({ r: R, c: C });
+                    if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+                    if (R === 0) ws[addr].s = styleTitle;
+                    else if (R === 1 || R === 2) ws[addr].s = styleHeader;
+                    else if (actRowsMeta.includes(R)) ws[addr].s = styleActHeader;
+                    else if (totalRowsMeta.includes(R)) ws[addr].s = styleTotal;
+                    else if (C === 2) ws[addr].s = styleCellRight;
+                    else if (C === 7) ws[addr].s = styleQty;
+                    else if (C === 9) ws[addr].s = styleComp;
+                    else ws[addr].s = styleCell;
+                }
+            }
+
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.utils.book_append_sheet(wb, ws, 'الحصر');
+
+            const fileName = `حصر_${item.name}_${cont.name}.xlsx`.replace(/\s+/g, '_');
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const file = new File([blob], fileName, { type: blob.type });
+
+            if (navigator.share) {
+                try {
+                    if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title, text: `كشف ${title}`, files: [file] });
+                        showToast('تم فتح واجهة المشاركة بنجاح');
+                        return;
+                    }
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                }
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast('متصفحك لا يدعم مشاركة الملفات مباشرة، تم التحميل');
+        }
+
+        // Professional A4 Printable PDF Report
+        async function exportToPdfAndShare() {
+            const proj = getActiveProject();
+            const item = getActiveItem();
+            const cont = getActiveContractor();
+            if (!proj || !item || !cont) return;
+
+            const today = new Date().toLocaleDateString('ar-SA');
+            const logoUrl = new URL('./HSR-LOGO.jpg', window.location.href).href;
+
+            let tablesHtml = '';
+            cont.activities.forEach(act => {
+                let sumQty = 0, sumComp = 0;
+                const rowsHtml = act.rows.map(r => {
+                    const q = calcRowQty(r, act.formula);
+                    const p = parseNum(r.progress);
+                    const comp = q * (p / 100);
+                    sumQty += q; sumComp += comp;
+                    return `
+                        <tr>
+                            <td>${r.floor || '-'}</td>
+                            <td>${r.section || '-'}</td>
+                            <td style="text-align:right; font-weight:700;">${r.location || '-'}</td>
+                            <td>${r.count ?? ''}</td>
+                            <td>${act.formula !== 'count_only' ? (r.length ?? '') : ''}</td>
+                            <td>${(act.formula === 'count_len_width' || act.formula === 'count_len_width_height') ? (r.width ?? '') : ''}</td>
+                            <td>${act.formula === 'count_len_width_height' ? (r.height ?? '') : ''}</td>
+                            <td style="font-weight:800; background:#f0f4f8;">${fmt(q)}</td>
+                            <td style="color:#047857; font-weight:700;">${fmt(p, 0)}%</td>
+                            <td style="font-weight:800; background:#ecfdf5; color:#065f46;">${fmt(comp)}</td>
+                            <td>${r.notes || ''}</td>
+                        </tr>
+                    `;
+                }).join('');
+                const overallPct = sumQty > 0 ? (sumComp / sumQty) * 100 : 0;
+
+                tablesHtml += `
+                    <div class="act-block">
+                        <div class="act-title">${act.name} <span>(${act.unit} • ${FORMULA_LABELS[act.formula]})</span></div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th rowspan="2">الدور</th>
+                                    <th rowspan="2">القسم</th>
+                                    <th rowspan="2" style="width:26%;">المكان / البيان</th>
+                                    <th colspan="5">الكمية</th>
+                                    <th rowspan="2">نسبة الإنجاز</th>
+                                    <th rowspan="2">كمية الإنجاز</th>
+                                    <th rowspan="2">ملاحظات</th>
+                                </tr>
+                                <tr>
+                                    <th>العدد</th>
+                                    <th>الطول</th>
+                                    <th>عرض/ارتفاع</th>
+                                    <th>الارتفاع</th>
+                                    <th>الكمية الكلية</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml || '<tr><td colspan="11">لا توجد سطور مسجلة</td></tr>'}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="7" style="text-align:center;">الإجمالي (${act.unit})</td>
+                                    <td>${fmt(sumQty)}</td>
+                                    <td>${fmt(overallPct, 2)}%</td>
+                                    <td>${fmt(sumComp)}</td>
+                                    <td>${act.unit}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 `;
-            }).join('');
-            if (appData.units[0]) selectActUnit(`${appData.units[0].name}|${appData.units[0].formula}`);
-            const actInp = document.getElementById('actNameInput');
-            actInp.value = '';
-            document.getElementById('activityModalOverlay').classList.remove('hidden');
-            setTimeout(() => { actInp.focus(); toggleClearButton(actInp, true); }, 100);
+            });
+
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                showToast('يرجى السماح بالنوافذ المنبثقة لتصدير PDF', 'warn');
+                return;
+            }
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>كشف حصر - ${item.name} - ${cont.name}</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+                    <style>
+                        @page { size: A4 landscape; margin: 10mm; }
+                        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+                        body { margin: 0; color: #102a43; background: #fff; }
+                        .doc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #102a43; padding-bottom: 10px; margin-bottom: 14px; }
+                        .brand { display: flex; align-items: center; gap: 10px; }
+                        .brand img { width: 52px; height: 52px; border-radius: 10px; border: 1px solid #d97706; object-fit: cover; }
+                        .brand h1 { margin: 0; font-size: 18px; font-weight: 800; color: #102a43; }
+                        .brand p { margin: 0; font-size: 11px; color: #486581; }
+                        .meta { text-align: left; font-size: 11px; line-height: 1.7; }
+                        .act-block { margin-bottom: 16px; page-break-inside: avoid; }
+                        .act-title { background: #102a43; color: #fff; padding: 6px 10px; font-weight: 800; font-size: 12px; border-radius: 6px 6px 0 0; }
+                        .act-title span { color: #fbbf24; font-size: 10px; font-weight: 600; margin-right: 6px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 10px; }
+                        th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: center; }
+                        thead th { background: #d9e2ec; color: #102a43; font-weight: 800; }
+                        tfoot td { background: #fef3c7; color: #78350f; font-weight: 800; font-size: 11px; }
+                        .signatures { margin-top: 24px; display: flex; justify-content: space-around; font-size: 11px; font-weight: 700; page-break-inside: avoid; }
+                        .sig-box { text-align: center; width: 22%; border-top: 1px dashed #64748b; padding-top: 6px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="doc-header">
+                        <div class="brand">
+                            <img src="${logoUrl}" alt="شعار حصر" onerror="this.style.display='none'">
+                            <div>
+                                <h1>كشف حصر وتمتير الأعمال الهندسية</h1>
+                                <p>المشروع: <strong>${proj.name}</strong> &nbsp;|&nbsp; البند: <strong>${item.name}</strong> &nbsp;|&nbsp; المقاول: <strong>${cont.name}</strong></p>
+                            </div>
+                        </div>
+                        <div class="meta">
+                            <div>تاريخ الإصدار: <strong>${today}</strong></div>
+                            <div>الإصدار: <strong>V-01-00_20270101_1616</strong></div>
+                        </div>
+                    </div>
+                    ${tablesHtml}
+                    <div class="signatures">
+                        <div class="sig-box">مهندس الموقع</div>
+                        <div class="sig-box">مهندس المكتب الفني</div>
+                        <div class="sig-box">مدير المشروع</div>
+                        <div class="sig-box">ممثل المقاول</div>
+                    </div>
+                    <script>
+                        window.onload = () => { setTimeout(() => { window.print(); }, 400); };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+            showToast('تم تجهيز مستند PDF للطباعة على A4');
         }
         function closeActivityModal() { document.getElementById('activityModalOverlay').classList.add('hidden'); }
         function submitActivityModal() {
@@ -1664,3 +1991,4 @@
     </script>
 </body>
 </html>
+```
