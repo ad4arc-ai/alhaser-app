@@ -252,12 +252,10 @@
             </div>
 
             <!-- Footer Version & Credit -->
-            <div class="p-4 border-t border-slate-200 dark:border-blueprint-700 bg-blueprint-50 dark:bg-blueprint-900/80 text-[10px] text-slate-600 dark:text-blueprint-300 flex flex-col gap-1">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="font-mono font-extrabold text-blueprint-800 dark:text-engamber-400">V-01-00_20270101_1616</span>
-                    <span class="font-bold">إعداد م. أحمد داود</span>
-                </div>
-                <div class="text-left text-slate-500 dark:text-blueprint-400">مدير أعمال المكتب الفني</div>
+            <div class="p-4 border-t border-slate-200 dark:border-blueprint-700 bg-blueprint-50 dark:bg-blueprint-900/80 text-center flex flex-col items-center gap-1">
+                <div class="font-mono font-extrabold text-[11px] tracking-wide text-blueprint-800 dark:text-engamber-400">V-01-00_20270101_1616</div>
+                <div class="text-xs font-extrabold text-blueprint-900 dark:text-white">إعداد م. أحمد داود</div>
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-blueprint-300">مدير أعمال المكتب الفني</div>
             </div>
         </div>
     </div>
@@ -1389,34 +1387,7 @@
             recognition.onend = () => { if (btn) btn.classList.remove('voice-active'); };
             try { recognition.start(); } catch (e) { if (btn) btn.classList.remove('voice-active'); }
         }
-            if (recognition) { recognition.stop(); recognition = null; }
-            recognition = new SpeechRecognition();
-            recognition.lang = 'ar-SA';
-            recognition.interimResults = false;
-            const btn = targetId === 'smart'
-                ? document.getElementById('smartVoiceBtn')
-                : document.getElementById(targetId)?.nextElementSibling;
-            if (btn) btn.classList.add('voice-active');
-            showToast('جاري الاستماع... تفضل بالتحدث');
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript.trim();
-                if (targetId === 'smart') {
-                    if (transcript.includes('الدور')) {
-                        const parts = transcript.split(/قسم|زون|المكان/);
-                        document.getElementById('inpFloor').value = parts[0].replace('الدور', '').trim();
-                        if (parts[1]) document.getElementById('inpSection').value = parts[1].trim();
-                        if (parts[2]) document.getElementById('inpLocation').value = parts[2].trim();
-                    } else {
-                        document.getElementById('inpLocation').value = transcript;
-                    }
-                    showToast('تم تفريغ الإملاء الذكي');
-                } else {
-                    const inputEl = document.getElementById(targetId);
-                    if (inputEl) inputEl.value = transcript;
-                    showToast('تم تحويل الصوت إلى نص');
-                }
-            };
-            recognition.onerror = () => showToast('تعذر سماع الصوت بوضوح', 'warn');
+
         function openAddProject() { openSimpleModal('إضافة مشروع جديد', 'اسم المشروع', name => { appData.projects.push({ id: createId(), name, createdAt: Date.now(), items: [] }); saveData(); render(); showToast('تمت إضافة المشروع'); }); }
         function editProject(id) {
             const p = appData.projects.find(x => x.id === id);
