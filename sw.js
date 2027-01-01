@@ -1,8 +1,9 @@
-const CACHE_NAME = 'alhaser-v2';
+const CACHE_NAME = 'alhaser-v5';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './HSR-LOGO.jpg'
 ];
 
 self.addEventListener('install', (event) => {
