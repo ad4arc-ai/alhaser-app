@@ -1450,10 +1450,18 @@
             openSimpleModal('تعديل اسم المشروع', 'اسم المشروع', name => { p.name = name; saveData(); render(); showToast('تم تحديث اسم المشروع'); }, p.name);
         }
         function deleteProject(id) {
-            const p = appData.projects.find(x => x.id === id);
+            const targetId = id;
+            const p = appData.projects.find(x => x.id === targetId);
             if (!p) return;
-            openConfirmModal('حذف المشروع', `هل أنت متأكد من حذف مشروع "${p.name}" بجميع بنوده ومقاوليه؟`, () => {
-                appData.projects = appData.projects.filter(x => x.id !== id);
+            const targetName = p.name;
+            openConfirmModal('حذف المشروع', `هل أنت متأكد من حذف مشروع "${targetName}" بجميع بنوده ومقاوليه؟`, () => {
+                appData.projects = appData.projects.filter(x => x.id !== targetId);
+                if (nav.projectId === targetId) {
+                    nav.level = 1;
+                    nav.projectId = null;
+                    nav.itemId = null;
+                    nav.contractorId = null;
+                }
                 saveData(); render(); showToast('تم حذف المشروع');
             });
         }
@@ -1467,10 +1475,19 @@
         }
         function deleteItem(id) {
             const p = getActiveProject();
-            const item = p?.items.find(x => x.id === id);
+            const targetId = id;
+            const item = p?.items.find(x => x.id === targetId);
             if (!item) return;
-            openConfirmModal('حذف البند', `هل أنت متأكد من حذف بند "${item.name}" بجميع مقاوليه؟`, () => {
-                p.items = p.items.filter(i => i.id !== id);
+            const targetName = item.name;
+            openConfirmModal('حذف البند', `هل أنت متأكد من حذف بند "${targetName}" بجميع مقاوليه؟`, () => {
+                const currentProj = getActiveProject() || p;
+                if (!currentProj) return;
+                currentProj.items = currentProj.items.filter(i => i.id !== targetId);
+                if (nav.itemId === targetId) {
+                    nav.level = 2;
+                    nav.itemId = null;
+                    nav.contractorId = null;
+                }
                 saveData(); render(); showToast('تم حذف البند');
             });
         }
@@ -1484,10 +1501,18 @@
         }
         function deleteContractor(id) {
             const i = getActiveItem();
-            const cont = i?.contractors.find(x => x.id === id);
+            const targetId = id;
+            const cont = i?.contractors.find(x => x.id === targetId);
             if (!cont) return;
-            openConfirmModal('حذف المقاول', `هل أنت متأكد من حذف حقيبة المقاول "${cont.name}" وجميع أنشطة التمتير بداخلها؟`, () => {
-                i.contractors = i.contractors.filter(c => c.id !== id);
+            const targetName = cont.name;
+            openConfirmModal('حذف المقاول', `هل أنت متأكد من حذف حقيبة المقاول "${targetName}" وجميع أنشطة التمتير بداخلها؟`, () => {
+                const currentItem = getActiveItem() || i;
+                if (!currentItem) return;
+                currentItem.contractors = currentItem.contractors.filter(c => c.id !== targetId);
+                if (nav.contractorId === targetId) {
+                    nav.level = 3;
+                    nav.contractorId = null;
+                }
                 saveData(); render(); showToast('تم حذف المقاول');
             });
         }
@@ -1990,21 +2015,18 @@
                     <div><strong>المشروع:</strong> ${projName}</div>
                     <div><strong>البند:</strong> ${itemName}</div>
                     <div><strong>المقاول:</strong> ${contName}</div>
-                    <hr class="my-1.5 border-slate-200 dark:border-blueprint-700">
-                    <div><strong>تاريخ النسخة الحالية:</strong> ${fmtDate(existingDate)}</div>
-                    <div><strong>تاريخ النسخة الواردة:</strong> ${fmtDate(incomingDate)}</div>
-                `;
-                document.getElementById('dupModalOverlay').classList.remove('hidden');
-            });
-        }
-
-        function resolveDuplicate(choice) {
-            document.getElementById('dupModalOverlay').classList.add('hidden');
-            if (typeof dupResolver === 'function') {
-                const fn = dupResolver;
-                dupResolver = null;
-                fn(choice);
-            }
+        function cloneWithFreshIds(contractor) {
+            const cloned = JSON.parse(JSON.stringify(contractor || {}));
+            cloned.id = createId();
+            cloned.activities = (cloned.activities || []).map(act => ({
+                ...act,
+                id: createId(),
+                rows: (act.rows || []).map(row => ({
+                    ...row,
+                    id: createId()
+                }))
+            }));
+            return cloned;
         }
 
         async function mergeProjectsSmart(incomingProjects, incomingFileTs = Date.now()) {
@@ -2027,20 +2049,23 @@
                                     const choice = await askDuplicateResolution(targetProj.name, targetItem.name, incCont.name, existingTs, incomingTs);
                                     if (choice === 'keep_latest') {
                                         if (incomingTs > existingTs) {
-                                            targetItem.contractors[dupIdx] = incCont;
-                                            showToast(`تم استبدال "${incCont.name}" بالنسخة الأحدث`);
+                                            const replacement = cloneWithFreshIds(incCont);
+                                            replacement.name = existing.name;
+                                            targetItem.contractors[dupIdx] = replacement;
+                                            showToast(`تم استبدال "${existing.name}" بالنسخة الأحدث`);
                                         } else {
-                                            showToast(`تم الإبقاء على النسخة الحالية الأحدث لـ "${incCont.name}"`);
+                                            showToast(`تم الإبقاء على النسخة الحالية الأحدث لـ "${existing.name}"`);
                                         }
                                     } else {
+                                        const duplicateCopy = cloneWithFreshIds(incCont);
                                         let seq = 2;
                                         while (targetItem.contractors.some(c => c.name === `${seq} - ${incCont.name}`)) seq++;
-                                        incCont.name = `${seq} - ${incCont.name}`;
-                                        targetItem.contractors.push(incCont);
-                                        showToast(`تم استيراد نسخة مكررة: ${incCont.name}`);
+                                        duplicateCopy.name = `${seq} - ${incCont.name}`;
+                                        targetItem.contractors.push(duplicateCopy);
+                                        showToast(`تم استيراد نسخة مكررة: ${duplicateCopy.name}`);
                                     }
                                 } else {
-                                    targetItem.contractors.push(incCont);
+                                    targetItem.contractors.push(cloneWithFreshIds(incCont));
                                 }
                             }
                         }
