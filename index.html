@@ -200,6 +200,231 @@
     </div>
 
     <!-- ==========================================
+         OPTIONS DRAWER (Side Menu)
+         ========================================== -->
+    <div id="optionsDrawerOverlay" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-xs flex justify-start" onclick="if(event.target === this) closeOptionsDrawer()">
+        <div class="w-[82%] max-w-[330px] h-full bg-white dark:bg-blueprint-800 shadow-2xl flex flex-col justify-between overflow-y-auto">
+            <div>
+                <div class="p-4 bg-blueprint-800 dark:bg-[#0d1f33] text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-blueprint-900 border border-engamber-400/70 overflow-hidden shrink-0">
+                            <img src="./HSR-LOGO.jpg" alt="شعار حصر" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-sm">خيارات تطبيق حصر</h3>
+                            <p class="text-[10px] text-blueprint-200">المزامنة والإعدادات</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeOptionsDrawer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="p-3.5 rounded-2xl bg-blueprint-50 dark:bg-blueprint-900/60 border border-slate-200 dark:border-blueprint-700 space-y-2.5">
+                        <h4 class="text-xs font-extrabold text-blueprint-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-arrows-rotate text-engamber-500"></i> مزامنة محلية (استيراد / تصدير)</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="exportFullBackup()" class="py-2.5 rounded-xl bg-blueprint-800 dark:bg-blueprint-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5"><i class="fa-solid fa-file-export text-engamber-400"></i> تصدير</button>
+                            <label class="py-2.5 rounded-xl bg-engamber-500 text-blueprint-900 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-file-import"></i> استيراد
+                                <input type="file" accept=".json" class="hidden" onchange="handleImportSyncFile(event)">
+                            </label>
+                        </div>
+                        <p class="text-[10px] text-slate-500 dark:text-blueprint-300 leading-relaxed">الاستيراد يتم بالدمج الذكي مع الحفاظ على البيانات الحالية وتنبيهك عند وجود تكرار.</p>
+                    </div>
+                    <button type="button" onclick="closeOptionsDrawer(); openUnitsModal();" class="w-full p-3.5 rounded-2xl bg-white dark:bg-blueprint-900/40 border border-slate-200 dark:border-blueprint-700 hover:border-engamber-500 flex items-center justify-between text-right transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-blueprint-100 dark:bg-blueprint-700 text-blueprint-800 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-ruler-combined"></i></div>
+                            <div>
+                                <div class="text-xs font-extrabold text-blueprint-900 dark:text-white">وحدات القياس</div>
+                                <div class="text-[10px] text-slate-500 dark:text-blueprint-300">استعراض وإضافة وحدات ومعادلات</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-xs text-slate-400"></i>
+                    </button>
+                    <button type="button" onclick="confirmResetApp()" class="w-full p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 hover:border-rose-400 flex items-center justify-between text-right transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div>
+                                <div class="text-xs font-extrabold text-rose-700 dark:text-rose-400">تهيئة التطبيق</div>
+                                <div class="text-[10px] text-rose-500/80">مسح جميع البيانات وإعادة الفتح</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-trash-arrow-up text-xs text-rose-500"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200 dark:border-blueprint-700 bg-blueprint-50/70 dark:bg-blueprint-900/70 text-center space-y-1">
+                <div class="text-[11px] font-mono font-extrabold text-blueprint-800 dark:text-engamber-400 tracking-wide">V-01-00_20270101_1616</div>
+                <div class="text-[11px] font-extrabold text-blueprint-800 dark:text-white">إعداد م. أحمد داود</div>
+                <div class="text-[10px] font-semibold text-slate-500 dark:text-blueprint-300">مدير أعمال المكتب الفني</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL 1: Simple Name Input Modal (Add/Edit)
+         ========================================== -->
+    <div id="simpleModalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeSimpleModal()">
+        <form onsubmit="event.preventDefault(); submitSimpleModal();" class="w-full max-w-[380px] bg-white dark:bg-blueprint-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-blueprint-700">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-blueprint-700 flex items-center justify-between">
+                <h3 id="simpleModalTitle" class="font-extrabold text-blueprint-900 dark:text-white text-sm">إضافة</h3>
+                <button type="button" onclick="closeSimpleModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label id="simpleModalLabel" class="block text-xs font-bold text-slate-600 dark:text-blueprint-200 mb-1.5">الاسم</label>
+                    <div class="relative flex items-center">
+                        <input id="simpleModalInput" type="text" required placeholder="تحدث أو اكتب..." class="w-full pl-18 pr-3.5 py-3 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-blueprint-900 dark:text-white focus:border-engamber-500 outline-none text-sm font-semibold">
+                        <button type="button" data-clear-btn onclick="clearInputField('simpleModalInput')" class="hidden absolute left-10 w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        <button type="button" onclick="startVoiceInput('simpleModalInput')" class="voice-btn absolute left-1.5 w-8 h-8 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-xs"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 font-extrabold text-sm shadow-md">حفظ</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ==========================================
+         MODAL 2: Confirm Delete / Reset Modal
+         ========================================== -->
+    <div id="confirmModalOverlay" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeConfirmModal()">
+        <div class="w-full max-w-[360px] bg-white dark:bg-blueprint-800 rounded-3xl shadow-2xl overflow-hidden border border-rose-200 dark:border-rose-900/60 p-5 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3 id="confirmModalTitle" class="font-extrabold text-blueprint-900 dark:text-white text-sm">تأكيد</h3>
+            <p id="confirmModalMessage" class="text-xs text-slate-600 dark:text-blueprint-200 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-blueprint-700 text-slate-700 dark:text-white font-bold text-xs">إلغاء</button>
+                <button type="button" onclick="executeConfirmModal()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL 2B: Units Management Modal
+         ========================================== -->
+    <div id="unitsModalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeUnitsModal()">
+        <div class="w-full max-w-[400px] bg-white dark:bg-blueprint-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-blueprint-700 flex flex-col max-h-[85vh]">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-blueprint-700 flex items-center justify-between shrink-0">
+                <h3 class="font-extrabold text-blueprint-900 dark:text-white text-sm">وحدات القياس والمعادلات</h3>
+                <button type="button" onclick="closeUnitsModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto custom-scrollbar">
+                <div class="flex gap-2">
+                    <input id="newUnitName" type="text" placeholder="اسم الوحدة" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-bold outline-none">
+                    <select id="newUnitFormula" class="px-2 py-2 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-[11px] font-bold outline-none">
+                        <option value="count_only">العدد فقط</option>
+                        <option value="count_len">العدد × الطول</option>
+                        <option value="count_len_width">العدد × الطول × عرض</option>
+                        <option value="count_len_width_height">طول × عرض × ارتفاع</option>
+                    </select>
+                    <button type="button" onclick="addCustomUnit()" class="px-3 py-2 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 text-xs font-extrabold"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div id="unitsListContainer" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         BOTTOM SHEET: Row Editor
+         ========================================== -->
+    <div id="rowEditorOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end justify-center" onclick="if(event.target === this) closeRowEditor()">
+        <div id="rowEditorSheet" class="sheet-enter w-full max-w-[480px] bg-white dark:bg-blueprint-800 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-blueprint-700 max-h-[90vh] flex flex-col">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-blueprint-700 flex items-center justify-between shrink-0">
+                <div class="min-w-0">
+                    <h3 id="rowEditorTitle" class="font-extrabold text-blueprint-900 dark:text-white text-sm truncate">إضافة سطر تمتير</h3>
+                    <p id="rowEditorSubtitle" class="text-[11px] text-engamber-600 dark:text-engamber-400 font-bold truncate"></p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="deleteRowBtn" type="button" onclick="deleteCurrentRow()" class="hidden w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    <button type="button" onclick="closeRowEditor()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <form id="rowEditorForm" onsubmit="event.preventDefault(); saveRowEditor();" class="p-4 space-y-3 overflow-y-auto custom-scrollbar">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الدور</label>
+                        <div class="relative flex items-center">
+                            <input id="inpFloor" type="text" enterkeyhint="next" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpFloor')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            <button type="button" onclick="startVoiceInput('inpFloor')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">القسم</label>
+                        <div class="relative flex items-center">
+                            <input id="inpSection" type="text" enterkeyhint="next" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpSection')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            <button type="button" onclick="startVoiceInput('inpSection')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">المكان / البيان</label>
+                    <div class="relative flex items-center">
+                        <input id="inpLocation" type="text" enterkeyhint="next" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpLocation')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        <button type="button" onclick="startVoiceInput('inpLocation')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">العدد</label>
+                        <div class="relative flex items-center">
+                            <input id="inpCount" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpCount')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div id="grpLength">
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الطول</label>
+                        <div class="relative flex items-center">
+                            <input id="inpLength" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpLength')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div id="grpWidth">
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">عرض / ارتفاع</label>
+                        <div class="relative flex items-center">
+                            <input id="inpWidth" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpWidth')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div id="grpHeight">
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الارتفاع</label>
+                        <div class="relative flex items-center">
+                            <input id="inpHeight" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpHeight')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 items-end">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">نسبة الإنجاز (%)</label>
+                        <div class="relative flex items-center">
+                            <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                            <button type="button" data-clear-btn onclick="clearInputField('inpProgress')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div id="progressBadgeWrap" class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-center">
+                        <div class="text-[10px] font-bold">الكمية الكلية: <span id="liveTotalQty" class="font-mono font-extrabold">0</span></div>
+                        <div class="text-[10px] font-bold">المنجز: <span id="liveCompletedQty" class="font-mono font-extrabold">0</span></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">ملاحظات</label>
+                    <div class="relative flex items-center">
+                        <input id="inpNotes" type="text" enterkeyhint="done" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpNotes')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        <button type="button" onclick="startVoiceInput('inpNotes')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
+                    </div>
+                </div>
+                <div id="progressErrorBanner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-600 text-[11px] font-extrabold text-center">نسبة الإنجاز لا يمكن أن تتجاوز 100% — يرجى التصحيح</div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 font-extrabold text-sm shadow-md">حفظ السطر وإغلاق</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[90] hidden px-4 py-2 rounded-xl text-white text-xs font-bold shadow-lg transition"></div>
+
+    <!-- ==========================================
          MODAL 2C: Duplicate Import Resolution Modal
          ========================================== -->
     <div id="dupModalOverlay" class="fixed inset-0 z-[75] hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
@@ -568,6 +793,26 @@
             return isNaN(num) ? 0 : num;
         }
 
+        function fmt(num, decimals = 2) {
+            const n = parseNum(num);
+            return Number.isInteger(n) ? String(n) : n.toFixed(decimals);
+        }
+
+        function getActiveProject() { return appData.projects.find(p => p.id === nav.projectId) || null; }
+        function getActiveItem() { return getActiveProject()?.items.find(i => i.id === nav.itemId) || null; }
+        function getActiveContractor() { return getActiveItem()?.contractors.find(c => c.id === nav.contractorId) || null; }
+
+        let toastTimer = null;
+        function showToast(msg, type = 'ok') {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.className = `fixed top-16 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-xl text-white text-xs font-bold shadow-lg transition ${type === 'warn' ? 'bg-amber-600' : 'bg-blueprint-900'}`;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
         function calcRowQty(row, formula) {
             const c = parseNum(row.count);
             const l = parseNum(row.length);
@@ -579,6 +824,9 @@
                 case 'count_len_width': return c * l * w;
                 case 'count_len_width_height': return c * l * w * h;
                 default: return c;
+            }
+        }
+
         // Hardware/Browser Back Button Navigation Stack
         let isHandlingPopState = false;
         let searchHistoryPushed = false;
@@ -675,6 +923,16 @@
                 headerSubtitle.textContent = 'حقيبة المقاولين والمنفذين';
                 renderContractors(container, i);
             } else if (nav.level === 4) {
+                const c = getActiveContractor();
+                headerTitle.textContent = c.name;
+                headerSubtitle.textContent = 'كشف حصر وتمتير الأعمال';
+                renderMeasurementSheet(container, c);
+            }
+            if (searchQuery.trim()) {
+                renderGlobalSearchResults(container);
+            }
+        }
+
         function handleGlobalSearch(val, fromPopState = false) {
             const hadSearch = Boolean(searchQuery.trim());
             const hasSearch = Boolean(val.trim());
@@ -1615,23 +1873,6 @@
             setTimeout(() => {
                 openRowEditor(newActivity.id, null);
             }, 180);
-        }
-
-        function selectActivityUnit(val, btnEl) {
-            document.getElementById('actUnitSelect').value = val;
-            document.querySelectorAll('.unit-opt-btn').forEach(b => {
-                b.className = 'unit-opt-btn w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-700 bg-white dark:bg-blueprint-800 flex items-center justify-between text-right transition';
-            });
-            btnEl.className = 'unit-opt-btn w-full px-3 py-2.5 rounded-xl border border-engamber-500 bg-engamber-50 dark:bg-engamber-900/30 flex items-center justify-between text-right transition';
-        }
-
-        function closeActivityModal() { document.getElementById('activityModalOverlay').classList.add('hidden'); }
-        function submitActivityModal() {
-            const name = document.getElementById('actNameInput').value.trim();
-            const [unit, formula] = document.getElementById('actUnitSelect').value.split('|');
-            if (!name) return;
-            getActiveContractor().activities.push({ id: createId(), name, unit, formula, rows: [] });
-            saveData(); closeActivityModal(); render(); showToast('تمت إضافة النشاط');
         }
 
         function openUnitsModal() { renderUnitsList(); document.getElementById('unitsModalOverlay').classList.remove('hidden'); }
