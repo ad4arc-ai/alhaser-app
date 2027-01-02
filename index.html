@@ -323,7 +323,7 @@
     </div>
 
     <!-- ==========================================
-         BOTTOM SHEET: Row Editor
+         BOTTOM SHEET: Row Editor (Vertical Layout)
          ========================================== -->
     <div id="rowEditorOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end justify-center" onclick="if(event.target === this) closeRowEditor()">
         <div id="rowEditorSheet" class="sheet-enter w-full max-w-[480px] bg-white dark:bg-blueprint-800 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-blueprint-700 max-h-[90vh] flex flex-col">
@@ -337,23 +337,21 @@
                     <button type="button" onclick="closeRowEditor()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-blueprint-700 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-            <form id="rowEditorForm" onsubmit="event.preventDefault(); saveRowEditor();" class="p-4 space-y-3 overflow-y-auto custom-scrollbar">
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الدور</label>
-                        <div class="relative flex items-center">
-                            <input id="inpFloor" type="text" enterkeyhint="next" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
-                            <button type="button" data-clear-btn onclick="clearInputField('inpFloor')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
-                            <button type="button" onclick="startVoiceInput('inpFloor')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
-                        </div>
+            <form id="rowEditorForm" onsubmit="event.preventDefault(); window._saveAndNew = false; saveRowEditor();" class="p-4 space-y-2.5 overflow-y-auto custom-scrollbar">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الدور</label>
+                    <div class="relative flex items-center">
+                        <input id="inpFloor" type="text" enterkeyhint="next" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpFloor')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        <button type="button" onclick="startVoiceInput('inpFloor')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">القسم</label>
-                        <div class="relative flex items-center">
-                            <input id="inpSection" type="text" enterkeyhint="next" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
-                            <button type="button" data-clear-btn onclick="clearInputField('inpSection')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
-                            <button type="button" onclick="startVoiceInput('inpSection')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
-                        </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">القسم</label>
+                    <div class="relative flex items-center">
+                        <input id="inpSection" type="text" enterkeyhint="next" class="w-full pl-16 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 text-xs font-semibold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpSection')" class="hidden absolute left-9 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        <button type="button" onclick="startVoiceInput('inpSection')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
                     </div>
                 </div>
                 <div>
@@ -364,48 +362,45 @@
                         <button type="button" onclick="startVoiceInput('inpLocation')" class="voice-btn absolute left-1.5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-blueprint-700 text-engamber-600 dark:text-engamber-400 flex items-center justify-center"><i class="fa-solid fa-microphone text-[11px]"></i></button>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">العدد</label>
-                        <div class="relative flex items-center">
-                            <input id="inpCount" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
-                            <button type="button" data-clear-btn onclick="clearInputField('inpCount')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
-                        </div>
-                    </div>
-                    <div id="grpLength">
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الطول</label>
-                        <div class="relative flex items-center">
-                            <input id="inpLength" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
-                            <button type="button" data-clear-btn onclick="clearInputField('inpLength')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
-                        </div>
-                    </div>
-                    <div id="grpWidth">
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">عرض / ارتفاع</label>
-                        <div class="relative flex items-center">
-                            <input id="inpWidth" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
-                            <button type="button" data-clear-btn onclick="clearInputField('inpWidth')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
-                        </div>
-                    </div>
-                    <div id="grpHeight">
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الارتفاع</label>
-                        <div class="relative flex items-center">
-                            <input id="inpHeight" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
-                            <button type="button" data-clear-btn onclick="clearInputField('inpHeight')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
-                        </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">العدد</label>
+                    <div class="relative flex items-center">
+                        <input id="inpCount" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpCount')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5 items-end">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">نسبة الإنجاز (%)</label>
-                        <div class="relative flex items-center">
-                            <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
-                            <button type="button" data-clear-btn onclick="clearInputField('inpProgress')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
-                        </div>
+                <div id="grpLength">
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الطول</label>
+                    <div class="relative flex items-center">
+                        <input id="inpLength" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpLength')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
-                    <div id="progressBadgeWrap" class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-center">
-                        <div class="text-[10px] font-bold">الكمية الكلية: <span id="liveTotalQty" class="font-mono font-extrabold">0</span></div>
-                        <div class="text-[10px] font-bold">المنجز: <span id="liveCompletedQty" class="font-mono font-extrabold">0</span></div>
+                </div>
+                <div id="grpWidth">
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">عرض / ارتفاع</label>
+                    <div class="relative flex items-center">
+                        <input id="inpWidth" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpWidth')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
+                </div>
+                <div id="grpHeight">
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">الارتفاع</label>
+                    <div class="relative flex items-center">
+                        <input id="inpHeight" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpHeight')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">نسبة الإنجاز (%)</label>
+                    <div class="relative flex items-center">
+                        <input id="inpProgress" type="text" inputmode="decimal" enterkeyhint="next" oninput="updateLiveRowCalc()" class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-blueprint-600 bg-white dark:bg-blueprint-900 font-mono text-xs font-bold outline-none focus:border-engamber-500">
+                        <button type="button" data-clear-btn onclick="clearInputField('inpProgress')" class="hidden absolute left-1.5 w-6 h-6 rounded-md text-rose-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                </div>
+                <div id="progressBadgeWrap" class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center justify-around">
+                    <div class="text-[11px] font-bold">الكمية الكلية: <span id="liveTotalQty" class="font-mono font-extrabold">0</span></div>
+                    <div class="h-4 w-px bg-emerald-300/60"></div>
+                    <div class="text-[11px] font-bold">المنجز: <span id="liveCompletedQty" class="font-mono font-extrabold">0</span></div>
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 dark:text-blueprint-200 mb-1">ملاحظات</label>
@@ -416,7 +411,14 @@
                     </div>
                 </div>
                 <div id="progressErrorBanner" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-600 text-[11px] font-extrabold text-center">نسبة الإنجاز لا يمكن أن تتجاوز 100% — يرجى التصحيح</div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-blueprint-800 dark:bg-engamber-500 text-white dark:text-blueprint-900 font-extrabold text-sm shadow-md">حفظ السطر وإغلاق</button>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="window._saveAndNew = true; saveRowEditor();" class="py-3 rounded-xl bg-engamber-500 hover:bg-engamber-600 text-blueprint-900 font-extrabold text-xs shadow-md transition">
+                        <i class="fa-solid fa-plus ml-1"></i> حفظ &amp; سطر جديد
+                    </button>
+                    <button type="submit" class="py-3 rounded-xl bg-blueprint-800 dark:bg-blueprint-700 hover:bg-blueprint-700 text-white font-extrabold text-xs shadow-md transition">
+                        <i class="fa-solid fa-check ml-1"></i> حفظ وإغلاق
+                    </button>
+                </div>
             </form>
         </div>
     </div>
