@@ -1951,6 +1951,22 @@
                         await mergeProjectsSmart(parsed.data.projects, exportedAt);
                     } else if (parsed.type === 'partial_project' && parsed.data) {
                         await mergeProjectsSmart([parsed.data], exportedAt);
+                    } else if (parsed.type === 'partial_item' && parsed.data && parsed.projectName) {
+                        await mergeProjectsSmart([{
+                            id: createId(),
+                            name: parsed.projectName,
+                            items: [parsed.data]
+                        }], exportedAt);
+                    } else if (parsed.type === 'partial_contractor' && parsed.data && parsed.projectName && parsed.itemName) {
+                        await mergeProjectsSmart([{
+                            id: createId(),
+                            name: parsed.projectName,
+                            items: [{
+                                id: createId(),
+                                name: parsed.itemName,
+                                contractors: [parsed.data]
+                            }]
+                        }], exportedAt);
                     } else {
                         showToast('صيغة ملف المزامنة غير مدعومة', 'warn');
                     }
